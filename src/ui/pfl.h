@@ -73,6 +73,7 @@ typedef struct {
     int syPage, sySel;
     int chSel;
     int chord, sndTarget;
+    int mKey, mScale, mVar, mSeed, mCol, mRow;   /* melody tools: key, scale, next progression, next idea, dialog cursor */
     int kbTarget;
     char kbBuf[DSFL_LONG_NAME];
     int kbLen, kbRow, kbCol;

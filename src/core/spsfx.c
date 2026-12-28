@@ -24,7 +24,7 @@ typedef struct {
 static St s_st[TRACKS][FX_SLOTS];
 
 static const char *const k_name[FXT_COUNT] = { "Off", "Filter", "Drive", "Lo-Fi", "Chorus", "Phaser", "Compressor", "Widener", "Tremolo",
-    "Delay", "Flanger" };
+    "Delay", "Flanger", "Limiter", "Exciter", "Tone EQ" };
 
 const char *spsfx_name(int t) { return t >= 0 && t < FXT_COUNT ? k_name[t] : "?"; }
 
@@ -33,7 +33,8 @@ int spsfx_params(int t, const char **la, const char **lb, const char **lc)
     static const char *const L[FXT_COUNT][3] = {
         { 0, 0, 0 }, { "CUT", "RES", "MODE" }, { "DRIVE", "TONE", "OUT" }, { "BITS", "RATE", 0 }, { "SPEED", "DEPTH", 0 },
         { "SPEED", "DEPTH", "FDBK" }, { "THRES", "RATIO", "GAIN" }, { "WIDTH", 0, 0 }, { "SPEED", "DEPTH", "PAN" },
-        { "TIME", "FDBK", "PING" }, { "SPEED", "DEPTH", "FDBK" } };
+        { "TIME", "FDBK", "PING" }, { "SPEED", "DEPTH", "FDBK" }, { "GAIN", "CEIL", "REL" }, { "AMT", "FREQ", "AIR" },
+        { "LOW", "MID", "HIGH" } };
     if (t <= 0 || t >= FXT_COUNT) return 0;
     *la = L[t][0], *lb = L[t][1], *lc = L[t][2];
     return L[t][2] ? 3 : L[t][1] ? 2 : 1;
@@ -65,6 +66,11 @@ void spsfx_value(int t, int which, int v, char *o, int n)
     case FXT_WIDE * 4 + 0: snprintf(o, n, "%d%%", v * 200 / 127); return;
     case FXT_DELAY * 4 + 0: snprintf(o, n, "%dms", (int)f_ms(v)); return;
     case FXT_DELAY * 4 + 1: case FXT_PHASER * 4 + 2: case FXT_FLANGER * 4 + 2: snprintf(o, n, "%d%%", v * 90 / 127); return;
+    case FXT_LIMIT * 4 + 0: snprintf(o, n, "+%.1fdB", v * 18.0f / 127); return;
+    case FXT_LIMIT * 4 + 1: snprintf(o, n, "%.1fdB", -12.0f + v * 12.0f / 127); return;
+    case FXT_LIMIT * 4 + 2: snprintf(o, n, "%dms", 10 + v * 490 / 127); return;
+    case FXT_EXCITE * 4 + 1: hz = 1000 + v * 7000.0f / 127; snprintf(o, n, "%.1fk", hz / 1000); return;
+    case FXT_TONE * 4 + 0: case FXT_TONE * 4 + 1: case FXT_TONE * 4 + 2: snprintf(o, n, "%+ddB", (v - 64) * 12 / 63); return;
     }
     snprintf(o, n, "%d%%", v * 100 / 127);
 }
@@ -73,9 +79,19 @@ void spsfx_defaults(FxSlot *f, int t)
 {
     static const uint8_t D[FXT_COUNT][4] = {
         { 0, 0, 0, 0 }, { 127, 80, 30, 0 }, { 127, 50, 90, 70 }, { 127, 70, 40, 0 }, { 64, 40, 60, 0 }, { 80, 50, 80, 60 },
-        { 127, 60, 50, 30 }, { 127, 90, 0, 0 }, { 127, 70, 60, 0 }, { 50, 50, 50, 60 }, { 70, 30, 70, 70 } };
+        { 127, 60, 50, 30 }, { 127, 90, 0, 0 }, { 127, 70, 60, 0 }, { 50, 50, 50, 60 }, { 70, 30, 70, 70 },
+        { 127, 42, 124, 30 }, { 127, 40, 70, 40 }, { 127, 70, 62, 70 } };
     f->type = (uint8_t)(t < 0 || t >= FXT_COUNT ? 0 : t);
     f->mix = D[f->type][0], f->a = D[f->type][1], f->b = D[f->type][2], f->c = D[f->type][3];
+}
+
+void spsfx_master_chain(FxSlot *s)
+{
+    /* Tone EQ: a little low and top, a touch less mid. Compressor: -9 dB, 2:1, +3 dB, a gentle glue.
+       Limiter: +6 dB into a -0.3 dB ceiling, 80 ms release. */
+    spsfx_defaults(&s[0], FXT_TONE), s[0].a = 74, s[0].b = 60, s[0].c = 72;
+    spsfx_defaults(&s[1], FXT_COMP), s[1].mix = 127, s[1].a = 29, s[1].b = 7, s[1].c = 16;
+    spsfx_defaults(&s[2], FXT_LIMIT), s[2].a = 42, s[2].b = 124, s[2].c = 18;
 }
 
 void spsfx_reset(void)
@@ -254,6 +270,59 @@ void spsfx_process(const FxSlot *f, int k, int slot, int32_t *l, int32_t *r, uin
             float xl = io[0][i], xr = io[1][i], mid = (xl + xr) * 0.5f, side = (xl - xr) * 0.5f * w;
             io[0][i] = (int32_t)(xl * dry + (mid + side) * wet);
             io[1][i] = (int32_t)(xr * dry + (mid - side) * wet);
+        }
+        break;
+    }
+    case FXT_LIMIT: {
+        /* peak limiter: instant attack (never over the ceiling), smooth release, then a hard safety clip */
+        float gain = powf(10.0f, f->a * 18.0f / 127.0f / 20.0f), ceil = powf(10.0f, (-12.0f + f->b * 12.0f / 127.0f) / 20.0f);
+        float rel = expf(-1.0f / ((0.010f + f->c * 0.49f / 127.0f) * sr)), g = st->env > 0 ? st->env : 1.0f;
+        for (uint32_t i = 0; i < n; i++) {
+            float xl = io[0][i] * (1.0f / 32768) * gain, xr = io[1][i] * (1.0f / 32768) * gain;
+            float pk = fabsf(xl) > fabsf(xr) ? fabsf(xl) : fabsf(xr), want = pk > ceil ? ceil / pk : 1.0f;
+            g = want < g ? want : want + (g - want) * rel;
+            float yl = clampf(xl * g, -ceil, ceil), yr = clampf(xr * g, -ceil, ceil);
+            io[0][i] = (int32_t)((xl * dry + yl * wet) * 32768);
+            io[1][i] = (int32_t)((xr * dry + yr * wet) * 32768);
+        }
+        st->env = g;
+        break;
+    }
+    case FXT_EXCITE: {
+        /* the top end above FREQ, saturated so it grows new harmonics, mixed back in; AIR adds a 12 kHz lift */
+        float c1 = 1.0f - expf(-TWO_PI * (1000.0f + B * 7000.0f) / sr), c2 = 1.0f - expf(-TWO_PI * 12000.0f / sr);
+        float amt = A * 1.2f, air = C * 0.8f;
+        for (int ch = 0; ch < 2; ch++) {
+            float z1 = st->s1[ch], z2 = st->s2[ch];
+            for (uint32_t i = 0; i < n; i++) {
+                float x = io[ch][i] * (1.0f / 32768);
+                z1 += (x - z1) * c1;
+                z2 += (x - z2) * c2;
+                float hi = x - z1, top = x - z2, y = x + sat(hi * 3.0f) * 0.33f * amt + top * air;
+                io[ch][i] = (int32_t)((x * dry + y * wet) * 32768);
+            }
+            st->s1[ch] = z1 + 1e-18f, st->s2[ch] = z2 + 1e-18f;
+        }
+        break;
+    }
+    case FXT_TONE: {
+        /* low shelf (below 120 Hz), mid band (400 Hz - 3 kHz) and high shelf (above 7 kHz), +/-12 dB each */
+        float gl = powf(10.0f, (f->a - 64) * 12.0f / 63.0f / 20.0f) - 1, gm = powf(10.0f, (f->b - 64) * 12.0f / 63.0f / 20.0f) - 1;
+        float gh = powf(10.0f, (f->c - 64) * 12.0f / 63.0f / 20.0f) - 1;
+        float cl = 1.0f - expf(-TWO_PI * 120.0f / sr), cm1 = 1.0f - expf(-TWO_PI * 400.0f / sr), cm2 = 1.0f - expf(-TWO_PI * 3000.0f / sr);
+        float ch7 = 1.0f - expf(-TWO_PI * 7000.0f / sr);
+        for (int ch = 0; ch < 2; ch++) {
+            float zl = st->s1[ch], za = st->s2[ch], zb = st->ap[ch][0], zh = st->ap[ch][1];
+            for (uint32_t i = 0; i < n; i++) {
+                float x = io[ch][i] * (1.0f / 32768);
+                zl += (x - zl) * cl;
+                za += (x - za) * cm1;
+                zb += (x - zb) * cm2;
+                zh += (x - zh) * ch7;
+                float y = x + zl * gl + (zb - za) * gm + (x - zh) * gh;
+                io[ch][i] = (int32_t)((x * dry + y * wet) * 32768);
+            }
+            st->s1[ch] = zl + 1e-18f, st->s2[ch] = za + 1e-18f, st->ap[ch][0] = zb + 1e-18f, st->ap[ch][1] = zh + 1e-18f;
         }
         break;
     }

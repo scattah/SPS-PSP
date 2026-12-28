@@ -6,7 +6,7 @@ import os, sys, wave, shutil, re, glob
 import numpy as np
 
 SR = 22050
-ROM = os.path.join(os.path.dirname(__file__), "..", "..", "data", "PSPFL", "rompler")
+ROM = os.path.join(os.path.dirname(__file__), "..", "..", "data", "SPS", "rompler")
 rng = np.random.default_rng(5)
 
 
@@ -71,7 +71,7 @@ SUSTAINED = {
     "Sub Bass": dict(group="Bass", env=(0, 127, 127, 25), roots=range(24, 61, 6), loop=0.5,
                      partials=lambda f: [(f, 1.0), (2 * f, 0.18), (3 * f, 0.05)]),
     "Supersaw": dict(group="Lead", env=(0, 127, 115, 60), roots=range(42, 91, 6), loop=0.8,
-                     partials=lambda f: detuned(saw_partials, f, 25, 7, cutoff=6000)),
+                     partials=lambda f: detuned(saw_partials, f, 34, 9, cutoff=10000) + [(fr, am * 0.6) for fr, am in detuned(saw_partials, f / 2, 20, 3, cutoff=3000)]),
     "Square Lead": dict(group="Lead", env=(0, 127, 120, 45), roots=range(48, 97, 6), loop=0.5,
                         partials=lambda f: square_partials(f, 4000)),
     "Warm Pad": dict(group="Pad", env=(60, 127, 110, 110), roots=range(36, 91, 6), loop=0.8,
@@ -165,7 +165,7 @@ EEH = ((280, 80, 1.0), (2250, 160, 0.5), (3000, 220, 0.3))
 
 SUSTAINED2 = {
     "Saw Bass": dict(group="Bass", env=(0, 127, 118, 30), roots=range(24, 61, 6), loop=0.5,
-                     partials=lambda f: saw_partials(f, 1600) + [(f / 2, 0.4)]),
+                     partials=lambda f: detuned(saw_partials, f, 14, 3, cutoff=2600) + [(f / 2, 0.55), (f, 0.25)]),
     "Square Bass": dict(group="Bass", env=(0, 127, 120, 30), roots=range(24, 61, 6), loop=0.5,
                         partials=lambda f: square_partials(f, 1400) + [(f / 2, 0.35)]),
     "Vocal Ooh": dict(group="Vocal", env=(45, 127, 118, 100), roots=range(45, 85, 6), loop=0.8,

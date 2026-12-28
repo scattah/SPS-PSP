@@ -1,4 +1,4 @@
-# file root lo hi loopStart loopEnd  (SPS Scattah Synths: 013 Pluck)
+# file root lo hi loopStart loopEnd  (SPS Pluck: 013 Pluck)
 z1.wav 48 0 51 0 0
 z2.wav 54 52 57 0 0
 z3.wav 60 58 63 0 0

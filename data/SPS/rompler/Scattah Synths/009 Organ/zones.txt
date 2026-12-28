@@ -1,4 +1,4 @@
-# file root lo hi loopStart loopEnd  (SPS Scattah Synths: 009 Organ)
+# file root lo hi loopStart loopEnd  (SPS Organ: 009 Organ)
 z1.wav 36 0 39 1764 12889
 z2.wav 42 40 45 1764 12730
 z3.wav 48 46 51 1764 12720

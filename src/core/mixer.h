@@ -80,6 +80,8 @@ typedef struct {
     uint32_t vibBase;
     uint32_t relAt;
     uint32_t p1, p2, inc2;
+    uint32_t p3, p4;          /* super saw: the two spread voices */
+    int32_t lowS, bandS;      /* super saw: filter state of the stereo side */
     uint32_t ratio2;
     int32_t low, band, lp;
     int32_t fa1, fa2, fa3;

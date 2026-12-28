@@ -52,17 +52,24 @@ Your stuff lives in `ux0:data/SPS`. The Vita app also reads the PSP version's fo
 | Instrument | What it does |
 |---|---|
 | Sampler | Plays any WAV or OGG. One-shots, or the Slicer (by hits, or 4 / 8 / 16 / 32 even slices) that spreads a loop across the keys. Reverse flips it. |
-| Synth | Two oscillators, a filter and an envelope, with presets for leads, pads, keys, plucks and basses. |
+| Synth | Two oscillators, a filter and an envelope, with presets for leads, pads, keys, plucks and basses. Two saws together become a wide stereo super saw. |
 | Wave Draw | Draw one cycle of a waveform and play it. |
 | Prism | A wavetable synth with its own full-screen editor (OSC, MOD, FX, VOICE) and 87 presets. Load your own wavetables into it. |
 | Quadrosphere | Four stacked layers for big pads, keys, bells, plucks and lo-fi sounds. 55 presets. |
 | Banks | Any instrument from the four sound banks, across the whole keyboard. |
 
-**Effects** - 10 plug-ins, two slots on every mixer insert (hold R and press △ to flip between EQ, FX 1 and FX 2):
-Filter, Drive, Lo-Fi, Chorus, Phaser, Compressor, Widener, Tremolo, Delay and Flanger. Every insert
-also has a 3-band EQ, delay and reverb sends and sidechain ducking; the master has a soft clipper,
-delay and reverb. **Chop Shop** adds half-speed, stutter and volume gating on the master or on up to
-4 inserts.
+**Effects** - 13 plug-ins, three slots on every mixer insert and on the master (hold R and press △
+to flip pages): Filter, Drive, Lo-Fi, Chorus, Phaser, Compressor, Widener, Tremolo, Delay, Flanger,
+Limiter, Exciter and Tone EQ. Every insert also has a 3-band EQ, delay and reverb sends and sidechain
+ducking. **Chop Shop** adds half-speed, stutter and volume gating on the master or on up to 4 inserts.
+
+**Mastering** - on the master strip press ✕ for **Master it**: Tone EQ, a glue compressor and a
+limiter into a -0.3 dB ceiling, in one press (✕ again takes it off). Every knob stays yours to tweak.
+
+**Melody tools** - in the piano roll press △ for **Chords + melody**: pick a key and scale (minor,
+major, harmonic minor, dorian, phrygian, pentatonics, blues), then write a melody that follows your
+chords, a chord progression (press again for the next one), a bassline from your chords, arpeggiate
+chords, snap notes to the key or humanize them. Every tool can be undone with L + ○.
 
 ## The windows
 

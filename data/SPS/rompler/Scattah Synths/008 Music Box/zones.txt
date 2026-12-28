@@ -1,4 +1,4 @@
-# file root lo hi loopStart loopEnd  (SPS Scattah Synths: 008 Music Box)
+# file root lo hi loopStart loopEnd  (SPS Music Box: 008 Music Box)
 z1.wav 66 0 69 0 0
 z2.wav 72 70 75 0 0
 z3.wav 78 76 81 0 0

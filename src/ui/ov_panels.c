@@ -7,6 +7,7 @@
 #include "audio_ds.h"
 #include "storage.h"
 #include "midi_import.h"
+#include "melody.h"
 
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
@@ -335,29 +336,109 @@ int chord_notes(int i, int8_t *iv)
 }
 const char *chord_name(int i) { return k_chords[i].name; }
 
-#define CD_X 318
+#define CD_X 166
 #define CD_Y 40
-#define CD_W 150
+#define CD_W 304
+#define CD_COL 150
+
+enum { MT_KEY, MT_SCALE, MT_MELODY, MT_PROG, MT_BASS, MT_ARP, MT_SNAP, MT_HUMAN, MT_N };
+static const char *const k_mtName[MT_N] = { "Key", "Scale", "Write a melody", "Chord progression", "Bass from chords", "Arpeggiate chords",
+    "Snap notes to key", "Humanize" };
+
+static int roll_len(App *a)
+{
+    int n = a->proj.pat[a->proj.curPat].lenSteps;
+    return n < 1 ? 16 : n;
+}
 
 void chord_draw(App *a, Surf *s)
 {
-    int h = TITLE_H + 6 + NCHORDS * 14 + 4;
-    ui_dialog(s, CD_X, CD_Y, CD_W, h, "Chord stamp");
+    int h = TITLE_H + 6 + NCHORDS * 14 + 18;
+    ui_dialog(s, CD_X, CD_Y, CD_W, h, "Chords + melody");
+    int x2 = CD_X + CD_COL + 4, y0 = CD_Y + TITLE_H + 4;
+    gfx_vline(s, x2 - 3, y0, NCHORDS * 14, C_LINE);
+    ui_text_box(s, F_SMALL, CD_X + 10, y0 - 2, CD_COL - 20, 12, "CHORD STAMP", HEXC(0xAEB9C0), AL_L);
     for (int i = 0; i < NCHORDS; i++) {
-        int y = CD_Y + TITLE_H + 4 + i * 14, cur = i == a->chord;
-        if (cur) gfx_fill(s, CD_X + 3, y, CD_W - 6, 14, HEXC(0x55626A));
-        ui_text_box(s, F_SMALL, CD_X + 10, y, CD_W - 20, 14, k_chords[i].name, cur ? HEXC(0xFFC27A) : C_TEXT, AL_L);
+        int y = y0 + 12 + i * 13, cur = a->mCol == 0 && i == a->chord;
+        if (cur) gfx_fill(s, CD_X + 3, y, CD_COL - 6, 13, HEXC(0x55626A));
+        ui_text_box(s, F_SMALL, CD_X + 10, y, CD_COL - 20, 13, k_chords[i].name, cur ? HEXC(0xFFC27A) : i == a->chord ? C_TEXT : HEXC(0xAEB9C0), AL_L);
     }
+    ui_text_box(s, F_SMALL, x2 + 6, y0 - 2, CD_COL - 12, 12, "MELODY TOOLS", HEXC(0xAEB9C0), AL_L);
+    for (int i = 0; i < MT_N; i++) {
+        int y = y0 + 12 + i * 17, cur = a->mCol == 1 && i == a->mRow;
+        char b[48];
+        if (i == MT_KEY) snprintf(b, sizeof(b), "Key:  %s", melody_key_name(a->mKey));
+        else if (i == MT_SCALE) snprintf(b, sizeof(b), "Scale:  %s", melody_scale_name(a->mScale));
+        else snprintf(b, sizeof(b), "%s", k_mtName[i]);
+        if (i >= MT_MELODY) ui_btn(s, x2 + 2, y, CD_COL - 8, 15, b, 0, cur);
+        else {
+            if (cur) gfx_fill(s, x2 + 2, y, CD_COL - 8, 15, HEXC(0x55626A));
+            ui_text_box(s, F_SMALL, x2 + 8, y, CD_COL - 20, 15, b, cur ? HEXC(0xFFC27A) : C_TEXT, AL_L);
+            if (cur) ui_text_box(s, F_SMALL, x2 + 8, y, CD_COL - 20, 15, "\x1B \x1A", HEXC(0xAEB9C0), AL_R);
+        }
+    }
+    ui_text_box(s, F_SMALL, CD_X + 5, CD_Y + h - 16, CD_W - 12, 14, a->mCol ? "\x0E do it   \x0F close" : "\x0E pick   \x1A melody tools   \x0F close",
+        HEXC(0xAEB9C0), AL_C);
+}
+
+static void melody_do(App *a, int row)
+{
+    Project *p = &a->proj;
+    int pat = p->curPat, ch = a->sel, len = roll_len(a), n = 0;
+    char b[72];
+    const char *nm = "";
+    hist_push(a);
+    app_lock();
+    switch (row) {
+    case MT_MELODY: n = melody_write(p, pat, ch, len, a->mKey, a->mScale, (unsigned)++a->mSeed); break;
+    case MT_PROG: n = melody_progression(p, pat, ch, len, a->mKey, a->mScale, a->mVar++, &nm); break;
+    case MT_BASS: n = melody_bass(p, pat, ch, len, a->mKey, a->mScale, (unsigned)++a->mSeed); break;
+    case MT_ARP: n = melody_arp(p, pat, ch, len); break;
+    case MT_SNAP: n = melody_snap(p, pat, ch, a->mKey, a->mScale); break;
+    case MT_HUMAN: n = melody_humanize(p, pat, ch, (unsigned)++a->mSeed); break;
+    }
+    app_unlock();
+    a->dirty = 1;
+    a->edits++;
+    const char *kn = melody_key_name(a->mKey), *sn = melody_scale_name(a->mScale);
+    switch (row) {
+    case MT_MELODY: snprintf(b, sizeof(b), "Melody in %s %s: %d notes (again = new idea)", kn, sn, n); break;
+    case MT_PROG: snprintf(b, sizeof(b), "%s %s: %s (again = next one)", kn, sn, nm); break;
+    case MT_BASS: snprintf(b, sizeof(b), "Bassline: %d notes, follows the chords", n); break;
+    case MT_ARP: snprintf(b, sizeof(b), n ? "Arpeggiated: %d notes" : "No notes to arpeggiate on this channel", n); break;
+    case MT_SNAP: snprintf(b, sizeof(b), "%d notes moved into %s %s", n, kn, sn); break;
+    default: snprintf(b, sizeof(b), "Humanized %d notes", n); break;
+    }
+    app_status(a, b);
+    a->statusT = 120;
 }
 
 void chord_input(App *a, In *in)
 {
-    if (in->rep & BT_UP) a->chord = (a->chord + NCHORDS - 1) % NCHORDS;
-    if (in->rep & BT_DOWN) a->chord = (a->chord + 1) % NCHORDS;
-    if (in->down & (BT_CRO | BT_CIR | BT_TRI)) {
+    if (a->mRow < 0 || a->mRow >= MT_N) a->mRow = 0;
+    if (in->down & (BT_CIR | BT_TRI)) {
         a->overlay = OV_NONE;
-        if (in->down & BT_CRO) app_status(a, k_chords[a->chord].name);
+        return;
     }
+    if (a->mCol == 0) {
+        int nc = NCHORDS;
+        if (a->chord >= nc) a->chord = 0;
+        if (in->rep & BT_UP) a->chord = (a->chord + nc - 1) % nc;
+        if (in->rep & BT_DOWN) a->chord = (a->chord + 1) % nc;
+        if (in->rep & BT_RIGHT) a->mCol = 1;
+        if (in->down & BT_CRO) {
+            a->overlay = OV_NONE;
+            app_status(a, k_chords[a->chord].name);
+        }
+        return;
+    }
+    if (in->rep & BT_UP) a->mRow = (a->mRow + MT_N - 1) % MT_N;
+    if (in->rep & BT_DOWN) a->mRow = (a->mRow + 1) % MT_N;
+    int d = (in->rep & BT_RIGHT) ? 1 : (in->rep & BT_LEFT) ? -1 : 0;
+    if (a->mRow == MT_KEY && (d || (in->down & BT_CRO))) a->mKey = (a->mKey + (d ? d : 1) + 12) % 12;
+    else if (a->mRow == MT_SCALE && (d || (in->down & BT_CRO))) a->mScale = (a->mScale + (d ? d : 1) + MS_COUNT) % MS_COUNT;
+    else if (in->rep & BT_LEFT) a->mCol = 0;
+    else if (in->down & BT_CRO) melody_do(a, a->mRow);
 }
 
 typedef struct { const char *keys, *what; } HelpRow;
@@ -389,7 +470,7 @@ static const HelpPage k_help[] = {
           { "\x06", "Length \x1F, velocity \x1E" }, { "\x13+\x05", "Move the note under the cursor" },
           { "\x13+\x0E", "On a note: slide into it" }, { "\x12+\x18\x19", "Octave" }, { "\x12+\x1A\x1B", "Snap" },
           { "\x12+\x0E", "Snap on / off (move notes off the grid)" },
-          { "\x10", "Chord stamp: major, minor, 7ths, 9ths..." } } },
+          { "\x10", "Chords + melody: stamp, melody, chords, bass" } } },
     { "Playlist", "Arrange patterns into the song.",
         { { "\x18\x19  \x1A\x1B", "Track,  bar" }, { "\x0E  \x0F", "Place the pattern,  delete the clip" },
           { "\x12+\x18\x19", "Pick the pattern (list on the left)" },
@@ -412,7 +493,7 @@ static const HelpPage k_help[] = {
     { "Mixer", "Levels, pan and effects for every insert.",
         { { "\x1A\x1B", "Pick an insert (16, scrolls)" }, { "\x18\x19", "Fader, pan, then the effects" }, { "\x06", "Turn it (see Knobs)" },
           { "\x0E  \x0F", "Solo,  mute" }, { "", "Inserts: EQ, delay + reverb sends, duck" },
-          { "", "Master: soft clipper, delay, reverb" }, { "\x10", "Insert: its channel.  Master: Chop Shop" },
+          { "\x13+\x10", "FX 1-3: 13 plug-ins on every insert + master" }, { "\x0E", "On the master: Master it (one press)" },
           { "\x12+\x10", "Chop Shop on this insert (up to 4)" } } },
     { "Knobs + faders", "One way to turn everything.",
         { { "\x06 \x1E", "Turn.  Push further = turns faster" }, { "\x12/\x13 + \x06", "Same, ten times finer" },

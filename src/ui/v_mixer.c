@@ -14,7 +14,7 @@
 #define MS_VIS 8
 
 static int s_off = 1;
-static int s_page;   /* insert panel: 0 EQ / sends / duck, 1 FX 1, 2 FX 2 */
+static int s_page;   /* insert or master panel: 0 the built-in sections, then FX 1, FX 2, FX 3 */
 #define P_FX 100      /* P_FX + slot * 8 + 0 type, 1 mix, 2 a, 3 b, 4 c */
 
 static void keep_sel(App *a)
@@ -141,8 +141,7 @@ static const char *lab_of(App *a, int id)
 /* the three sections of the panel; heads go into hb */
 static int sects(App *a, Sect *out, char hb[3][28])
 {
-    if (!a->mxSel) { memcpy(out, k_mst, sizeof(Sect) * 3); return 3; }
-    if (!s_page) { memcpy(out, k_ins, sizeof(Sect) * 3); return 3; }
+    if (!s_page) { memcpy(out, a->mxSel ? k_ins : k_mst, sizeof(Sect) * 3); return 3; }
     int sl = s_page - 1, base = P_FX + sl * 8;
     const FxSlot *f = &a->proj.insFx[a->mxSel][sl];
     const char *la = 0, *lb = 0, *lc = 0;
@@ -152,7 +151,7 @@ static int sects(App *a, Sect *out, char hb[3][28])
     snprintf(hb[1], 28, "%s", f->type ? spsfx_name(f->type) : "turn TYPE to pick an effect");
     for (int i = 0; i < 3; i++) out[1].ids[i] = base + 2 + i;
     out[1].head = hb[1], out[1].n = np;
-    snprintf(hb[2], 28, "R + TRIANGLE: next page");
+    snprintf(hb[2], 28, "%s", a->mxSel ? "R + TRIANGLE: next page" : "CROSS: one-press master");
     out[2].head = hb[2], out[2].n = 0;
     return 3;
 }
@@ -313,11 +312,28 @@ void mix_input(App *a, In *in)
         app_status(a, b);
         a->statusT = 40;
     }
-    if (a->mxSel && (in->down & BT_TRI) && in->R && !in->L) {
+    if ((in->down & BT_TRI) && in->R && !in->L) {
         s_page = (s_page + 1) % (FX_SLOTS + 1);
         a->mxRow = 0;
-        app_status(a, s_page ? (s_page == 1 ? "FX 1 - pick an effect with TYPE" : "FX 2 - pick an effect with TYPE") : "EQ, sends and duck");
+        char b[48];
+        if (s_page) snprintf(b, sizeof(b), "FX %d - pick an effect with TYPE", s_page);
+        else snprintf(b, sizeof(b), "%s", a->mxSel ? "EQ, sends and duck" : "Clipper, delay and reverb");
+        app_status(a, b);
         a->statusT = 50;
+        return;
+    }
+    if (!a->mxSel && (in->down & BT_CRO)) {   /* Master it: one press mastering chain, again takes it off */
+        FxSlot *m = p->insFx[0];
+        int on = m[0].type == FXT_TONE && m[1].type == FXT_COMP && m[2].type == FXT_LIMIT;
+        hist_push(a);
+        app_lock();
+        if (on) memset(m, 0, sizeof(FxSlot) * FX_SLOTS);
+        else spsfx_master_chain(m);
+        app_unlock();
+        s_page = on ? 0 : 3;
+        a->mxRow = 0;
+        app_status(a, on ? "Mastering off" : "Mastered: Tone EQ > Compressor > Limiter (-0.3 dB)");
+        a->statusT = 120;
         return;
     }
     if (a->mxSel && (in->down & BT_CIR)) {

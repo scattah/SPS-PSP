@@ -5,9 +5,9 @@
 
 enum {
     FXT_OFF = 0, FXT_FILTER, FXT_DRIVE, FXT_LOFI, FXT_CHORUS, FXT_PHASER, FXT_COMP, FXT_WIDE, FXT_TREM,
-    FXT_DELAY, FXT_FLANGER, FXT_COUNT
+    FXT_DELAY, FXT_FLANGER, FXT_LIMIT, FXT_EXCITE, FXT_TONE, FXT_COUNT
 };
-#define FX_SLOTS 2
+#define FX_SLOTS 3
 
 typedef struct {
     uint8_t type, mix, a, b, c;
@@ -22,6 +22,8 @@ void spsfx_value(int type, int which, int v, char *out, int n);
 void spsfx_defaults(FxSlot *f, int type);
 /* process one slot of insert k, in place, on the track's int32 buffers (32768 = full scale) */
 void spsfx_process(const FxSlot *f, int k, int slot, int32_t *l, int32_t *r, uint32_t n, uint32_t rate);
+/* one press mastering on the master: Tone EQ, glue Compressor, Limiter */
+void spsfx_master_chain(FxSlot *slots);
 /* forget all effect state (on stop, song load) */
 void spsfx_reset(void);
 

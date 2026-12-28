@@ -1,4 +1,4 @@
-# file root lo hi loopStart loopEnd  (SPS Scattah Synths: 015 Choir Aah)
+# file root lo hi loopStart loopEnd  (SPS Choir Aah: 015 Choir Aah)
 z1.wav 45 0 48 1764 19404
 z2.wav 51 49 54 1764 19340
 z3.wav 57 55 60 1764 19404

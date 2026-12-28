@@ -5,7 +5,7 @@ import os, wave, shutil
 import numpy as np
 
 SR = 22050
-OUT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "PSPFL")
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "SPS")
 
 
 def t_of(sec): return np.arange(int(sec * SR)) / SR

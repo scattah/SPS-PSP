@@ -1,4 +1,4 @@
-# file root lo hi loopStart loopEnd  (SPS Scattah Synths: 014 Strings)
+# file root lo hi loopStart loopEnd  (SPS Strings: 014 Strings)
 z1.wav 36 0 39 1764 19294
 z2.wav 42 40 45 1764 19404
 z3.wav 48 46 51 1764 19463

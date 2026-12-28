@@ -1,4 +1,4 @@
-# file root lo hi loopStart loopEnd  (SPS Scattah Synths: 010 Glass Pad)
+# file root lo hi loopStart loopEnd  (SPS Glass Pad: 010 Glass Pad)
 z1.wav 48 0 51 1764 19463
 z2.wav 54 52 57 1764 19404
 z3.wav 60 58 63 1764 19379

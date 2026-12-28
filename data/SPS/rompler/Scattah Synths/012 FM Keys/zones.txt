@@ -1,4 +1,4 @@
-# file root lo hi loopStart loopEnd  (SPS Scattah Synths: 012 FM Keys)
+# file root lo hi loopStart loopEnd  (SPS FM Keys: 012 FM Keys)
 z1.wav 36 0 39 0 0
 z2.wav 42 40 45 0 0
 z3.wav 48 46 51 0 0

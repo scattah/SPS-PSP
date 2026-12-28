@@ -787,6 +787,9 @@ static Voice *start_voice(Mixer *m, const Project *p, int ch, int vel, int semis
         v->fIdx = -1;
         v->seed = 0x9E3779B9u ^ v->born;
         v->p2 = v->born * 0x5DEECE6u;
+        v->p3 = v->born * 0x2545F491u;
+        v->p4 = v->born * 0x9E3779B1u;
+        v->lowS = v->bandS = 0;
         int oct = (c->prm[SP_OCT2] > 4 ? 4 : c->prm[SP_OCT2]) - 2;
         int cents = (c->prm[SP_DETUNE] - 64) * 50 / 64;
         uint32_t r = (uint32_t)(65536 + cents * 38);
@@ -1182,7 +1185,12 @@ HOT static void mix_synth(Voice *v, const Channel *c, int32_t *aL, int32_t *aR, 
     int32_t ic1 = v->low, ic2 = v->band;
     int32_t gL = v->gainL, gR = v->gainR, fade = v->fade;
     uint32_t inc = v->inc, inc2 = v->inc2;
-    int32_t o[16];
+    int32_t o[16], sd[16];
+    /* Super saw: when both oscillators are saws, two more saws spread about 12 cents either side
+       widen the sound. Their sum thickens the middle, their difference becomes the stereo side,
+       and both go through the same filter, so the sound stays one instrument. */
+    int sup = w1 == 0 && w2 == 0;
+    int32_t is1 = v->lowS, is2 = v->bandS;
     for (uint32_t i = 0; i < n; i += 16) {
         uint32_t bn = n - i < 16 ? n - i : 16;
         int idx = prm[SP_CUT] + (int)(((int64_t)v->env * prm[SP_ENV]) >> 24);
@@ -1211,6 +1219,24 @@ HOT static void mix_synth(Voice *v, const Channel *c, int32_t *aL, int32_t *aR, 
         osc_block(w1, &v->p1, inc, o, bn, &v->seed, 40);
         if (mix) osc_block(w2, &v->p2, inc2, o, bn, &v->seed, (mix * 40) >> 7);
         int64_t a1 = v->fa1, a2 = v->fa2, a3 = v->fa3;
+        if (sup) {
+            uint32_t d = inc / 140;   /* ~12 cents */
+            int32_t up[16], dn[16];
+            memset(up, 0, sizeof(up));
+            memset(dn, 0, sizeof(dn));
+            osc_block(0, &v->p3, inc + d, up, bn, &v->seed, 30);
+            osc_block(0, &v->p4, inc - d, dn, bn, &v->seed, 30);
+            for (uint32_t j = 0; j < bn; j++) {
+                o[j] += up[j] + dn[j];
+                sd[j] = up[j] - dn[j];
+                int32_t v3 = sd[j] - is2;
+                int32_t v1 = (int32_t)((a1 * is1 + a2 * v3) >> 16);
+                int32_t v2 = is2 + (int32_t)((a2 * is1 + a3 * v3) >> 16);
+                is1 = 2 * v1 - is1;
+                is2 = 2 * v2 - is2;
+                sd[j] = v2;
+            }
+        }
         for (uint32_t j = 0; j < bn; j++) {
             int32_t v3 = o[j] - ic2;
             int32_t v1 = (int32_t)((a1 * ic1 + a2 * v3) >> 16);
@@ -1219,6 +1245,31 @@ HOT static void mix_synth(Voice *v, const Channel *c, int32_t *aL, int32_t *aR, 
             ic2 = 2 * v2 - ic2;
             o[j] = v2;
         }
+        if (sup) {   /* stereo: L = mid + side, R = mid - side, with a soft knee so the extra voices add punch, not clipping */
+            int32_t *pl = aL + i, *pr = aR + i;
+            for (uint32_t j = 0; j < bn; j++) {
+                eq += de;
+                int32_t m = o[j] >> 1, sdv = sd[j] >> 1;
+                if (m > 49152) m = 49152 + ((m - 49152) >> 2);
+                else if (m < -49152) m = -49152 + ((m + 49152) >> 2);
+                int32_t s = (m * eq) >> 14, w = (sdv * eq) >> 14;
+                if (fade) {
+                    s = (s * fade) >> v->fadeSh;
+                    w = (w * fade) >> v->fadeSh;
+                    if (--fade == 0) {
+                        v->active = 0;
+                        goto out;
+                    }
+                }
+                int32_t L = s + w, R = s - w;
+                if (L > 65535) L = 65535;
+                else if (L < -65535) L = -65535;
+                if (R > 65535) R = 65535;
+                else if (R < -65535) R = -65535;
+                pl[j] += (L * gL) >> 12;
+                pr[j] += (R * gR) >> 12;
+            }
+        } else
         if (!fade) {
             int32_t *pl = aL + i, *pr = aR + i;
             for (uint32_t j = 0; j < bn; j++) {
@@ -1251,6 +1302,8 @@ HOT static void mix_synth(Voice *v, const Channel *c, int32_t *aL, int32_t *aR, 
 out:
     v->low = ic1;
     v->band = ic2;
+    v->lowS = is1;
+    v->bandS = is2;
     v->inc = inc;
     v->inc2 = inc2;
     v->fade = fade;
@@ -1767,6 +1820,19 @@ HOT void mixer_render(Mixer *m, const Project *p, Transport *t, int16_t *out, ui
 
         c2 = m->clock ? m->clock() : 0;
         int32_t mgl = (trkGL[0] * m->masterQ8) >> 8, mgr = (trkGR[0] * m->masterQ8) >> 8;
+        {   /* SPS master effects run after the master fader, so a limiter's ceiling is the real output level */
+            int anyFx = 0;
+            for (int fs = 0; fs < FX_SLOTS; fs++) anyFx |= p->insFx[0][fs].type != 0;
+            if (anyFx) {
+                for (uint32_t i = 0; i < n; i++) {
+                    S->mst[0][i] = (int32_t)(((int64_t)S->mst[0][i] * mgl) >> 12);
+                    S->mst[1][i] = (int32_t)(((int64_t)S->mst[1][i] * mgr) >> 12);
+                }
+                for (int fs = 0; fs < FX_SLOTS; fs++)
+                    if (p->insFx[0][fs].type) spsfx_process(&p->insFx[0][fs], 0, fs, S->mst[0], S->mst[1], n, m->rate);
+                mgl = mgr = 4096;
+            }
+        }
         uint16_t pkL = m->peak[0][0], pkR = m->peak[0][1];
         for (uint32_t i = 0; i < n; i++) {
             int32_t l = (int32_t)(((int64_t)S->mst[0][i] * mgl) >> 12);

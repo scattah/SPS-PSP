@@ -182,7 +182,8 @@ static void draw_hints(App *a, Surf *s)
     static const char *const rk[] = { "\x0E""step", "\x0F""clear", "\x10""channel", "\x11""play", "\x12\x13""windows" };
     static const char *const ro[] = { "\x0E""note", "\x0F""delete", "\x10""chords", "\x11""play", "\x12\x13""windows" };
     static const char *const pl[] = { "\x0E""place", "\x0F""delete", "\x12+\x1E""pattern", "\x11""play", "\x12\x13""windows" };
-    const char *const mx[] = { KNOB_HINT, "\x0E""solo", "\x0F""mute", "\x13+\x10""FX", "\x11""play", "\x12\x13""windows" };
+    const char *const mx[] = { KNOB_HINT, a->mxSel ? "\x0E""solo" : "\x0E""master it", a->mxSel ? "\x0F""mute" : "\x10""chop", "\x13+\x10""FX",
+        "\x11""play", "\x12\x13""windows" };
     const char *const ov[] = { "\x05""move", KNOB_HINT, "\x0E""ok", "\x0F""close" };
     if (a->overlay == OV_GB) {
         static const char *const gl[] = { "\x1E""slot", "\x10""time / vol", "\x0E""on", "\x1B""edit", "\x0F""close" };
