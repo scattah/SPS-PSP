@@ -1,0 +1,8 @@
+# file root lo hi loopStart loopEnd  (SPS Log Drum: 002 Log Drum)
+z1.wav 30 0 33 0 0
+z2.wav 36 34 39 0 0
+z3.wav 42 40 45 0 0
+z4.wav 48 46 51 0 0
+z5.wav 54 52 57 0 0
+z6.wav 60 58 63 0 0
+z7.wav 66 64 127 0 0

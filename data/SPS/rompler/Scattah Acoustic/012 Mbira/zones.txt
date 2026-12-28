@@ -1,0 +1,11 @@
+# file root lo hi loopStart loopEnd  (SPS Scattah Acoustic: Mbira, from VCSL, CC0)
+z1.wav 34 0 37 0 0
+z2.wav 40 38 42 0 0
+z3.wav 45 43 47 0 0
+z4.wav 49 48 50 0 0
+z5.wav 52 51 54 0 0
+z6.wav 57 55 59 0 0
+z7.wav 61 60 62 0 0
+z8.wav 64 63 66 0 0
+z9.wav 69 67 71 0 0
+z10.wav 73 72 127 0 0

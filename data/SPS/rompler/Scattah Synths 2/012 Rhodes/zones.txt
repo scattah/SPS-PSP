@@ -1,0 +1,12 @@
+# file root lo hi loopStart loopEnd  (SPS Rhodes: 012 Rhodes)
+z1.wav 36 0 39 0 0
+z2.wav 42 40 45 0 0
+z3.wav 48 46 51 0 0
+z4.wav 54 52 57 0 0
+z5.wav 60 58 63 0 0
+z6.wav 66 64 69 0 0
+z7.wav 72 70 75 0 0
+z8.wav 78 76 81 0 0
+z9.wav 84 82 87 0 0
+z10.wav 90 88 93 0 0
+z11.wav 96 94 127 0 0

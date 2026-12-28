@@ -1,0 +1,18 @@
+# SPS kit: file|channel name|root key (0 = none). Load kit fills the rack with the first 8.
+# Recorded percussion from VCSL (Versilian Community Sample Library), CC0.
+01 Kick - Cajon Bass.wav|Kick|0
+02 Snare - Cajon Slap.wav|Snare|0
+03 Clap - Frame Drum.wav|Clap|0
+04 Hat - Shaker.wav|Hat|0
+05 OpenHat - Tambourine.wav|OpenHat|0
+06 Perc - Conga.wav|Perc|0
+07 Crash - Gong.wav|Crash|0
+08 Perc2 - Bongo.wav|Perc2|0
+09 Perc3 - Darbuka.wav|Perc3|0
+10 Perc4 - Cowbell.wav|Perc4|0
+11 Perc5 - Claves.wav|Perc5|0
+12 Perc6 - Woodblock.wav|Perc6|0
+13 Perc7 - Triangle.wav|Perc7|0
+14 Perc8 - Guiro.wav|Perc8|0
+15 Perc9 - Agogo.wav|Perc9|0
+16 Timpani - Timpani.wav|Timpani|0

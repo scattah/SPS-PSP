@@ -1,0 +1,11 @@
+# file root lo hi loopStart loopEnd  (SPS Scattah Acoustic: Kalimba, from VCSL, CC0)
+z1.wav 31 0 34 0 0
+z2.wav 37 35 39 0 0
+z3.wav 41 40 45 0 0
+z4.wav 49 46 52 0 0
+z5.wav 55 53 58 0 0
+z6.wav 61 59 63 0 0
+z7.wav 65 64 68 0 0
+z8.wav 71 69 73 0 0
+z9.wav 76 74 80 0 0
+z10.wav 85 81 127 0 0

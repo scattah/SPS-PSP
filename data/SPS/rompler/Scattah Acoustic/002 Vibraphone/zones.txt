@@ -1,0 +1,11 @@
+# file root lo hi loopStart loopEnd  (SPS Scattah Acoustic: Vibraphone, from VCSL, CC0)
+z1.wav 41 0 43 0 0
+z2.wav 45 44 46 0 0
+z3.wav 48 47 50 0 0
+z4.wav 52 51 53 0 0
+z5.wav 55 54 58 0 0
+z6.wav 62 59 63 0 0
+z7.wav 65 64 67 0 0
+z8.wav 69 68 70 0 0
+z9.wav 72 71 74 0 0
+z10.wav 76 75 127 0 0

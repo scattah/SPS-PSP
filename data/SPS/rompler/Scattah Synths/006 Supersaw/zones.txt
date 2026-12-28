@@ -1,0 +1,10 @@
+# file root lo hi loopStart loopEnd  (SPS Scattah Synths: 006 Supersaw)
+z1.wav 42 0 45 1764 19404
+z2.wav 48 46 51 1764 19463
+z3.wav 54 52 57 1764 19404
+z4.wav 60 58 63 1764 19379
+z5.wav 66 64 69 1764 19404
+z6.wav 72 70 75 1764 19421
+z7.wav 78 76 81 1764 19404
+z8.wav 84 82 87 1764 19400
+z9.wav 90 88 127 1764 19404

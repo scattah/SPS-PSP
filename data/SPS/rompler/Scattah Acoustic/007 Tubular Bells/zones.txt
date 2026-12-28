@@ -1,0 +1,10 @@
+# file root lo hi loopStart loopEnd  (SPS Scattah Acoustic: Tubular Bells, from VCSL, CC0)
+z1.wav 48 0 49 0 0
+z2.wav 50 50 51 0 0
+z3.wav 52 52 53 0 0
+z4.wav 54 54 55 0 0
+z5.wav 56 56 57 0 0
+z6.wav 58 58 59 0 0
+z7.wav 60 60 61 0 0
+z8.wav 62 62 63 0 0
+z9.wav 64 64 127 0 0

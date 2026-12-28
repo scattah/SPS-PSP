@@ -1,0 +1,8 @@
+# file root lo hi loopStart loopEnd  (SPS Scattah Synths: 002 Reese Bass)
+z1.wav 24 0 27 1764 19294
+z2.wav 30 28 33 1764 19404
+z3.wav 36 34 39 1764 19294
+z4.wav 42 40 45 1764 19404
+z5.wav 48 46 51 1764 19463
+z6.wav 54 52 57 1764 19404
+z7.wav 60 58 127 1764 19379

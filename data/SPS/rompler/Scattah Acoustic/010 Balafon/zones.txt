@@ -1,0 +1,7 @@
+# file root lo hi loopStart loopEnd  (SPS Scattah Acoustic: Balafon, from VCSL, CC0)
+z1.wav 49 0 51 0 0
+z2.wav 53 52 56 0 0
+z3.wav 60 57 62 0 0
+z4.wav 65 63 68 0 0
+z5.wav 72 69 74 0 0
+z6.wav 77 75 127 0 0

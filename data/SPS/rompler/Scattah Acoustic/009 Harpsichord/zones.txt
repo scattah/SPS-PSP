@@ -1,0 +1,11 @@
+# file root lo hi loopStart loopEnd  (SPS Scattah Acoustic: Harpsichord, from VCSL, CC0)
+z1.wav 18 0 22 0 0
+z2.wav 26 23 30 0 0
+z3.wav 34 31 37 0 0
+z4.wav 40 38 44 0 0
+z5.wav 48 45 52 0 0
+z6.wav 56 53 58 0 0
+z7.wav 61 59 64 0 0
+z8.wav 68 65 72 0 0
+z9.wav 76 73 80 0 0
+z10.wav 84 81 127 0 0

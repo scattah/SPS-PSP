@@ -1,0 +1,16 @@
+# SPS bank: Scattah Synths 2 (made by tools/sounds/make_banks.py, free to use and share)
+# folder|group|attack|decay|sustain|release|tone
+001 Acid Pluck|Bass|0|127|0|50|127
+002 Log Drum|Bass|0|127|0|70|127
+003 Saw Bass|Bass|0|127|118|30|127
+004 Square Bass|Bass|0|127|120|30|127
+005 Brass Pad|Brass|35|127|115|80|127
+006 Guitar Pluck|Guitar|0|127|0|80|127
+007 Sitar|Guitar|0|127|0|95|127
+008 Sine Lead|Lead|2|127|124|40|127
+009 Steel Drum|Mallet|0|127|0|90|127
+010 Accordion|Organ|12|127|122|40|127
+011 Hollow Pad|Pad|70|127|112|115|127
+012 Rhodes|Piano|0|127|0|90|127
+013 Vocal Eeh|Vocal|45|127|118|100|127
+014 Vocal Ooh|Vocal|45|127|118|100|127

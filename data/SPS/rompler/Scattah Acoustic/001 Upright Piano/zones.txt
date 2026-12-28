@@ -1,0 +1,11 @@
+# file root lo hi loopStart loopEnd  (SPS Scattah Acoustic: Upright Piano, from VCSL, CC0)
+z1.wav 12 0 15 0 0
+z2.wav 19 16 25 0 0
+z3.wav 31 26 33 0 0
+z4.wav 36 34 39 0 0
+z5.wav 43 40 49 0 0
+z6.wav 55 50 57 0 0
+z7.wav 60 58 63 0 0
+z8.wav 67 64 73 0 0
+z9.wav 79 74 81 0 0
+z10.wav 84 82 127 0 0

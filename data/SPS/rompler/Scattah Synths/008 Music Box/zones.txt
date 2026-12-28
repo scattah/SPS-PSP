@@ -1,0 +1,9 @@
+# file root lo hi loopStart loopEnd  (SPS Scattah Synths: 008 Music Box)
+z1.wav 66 0 69 0 0
+z2.wav 72 70 75 0 0
+z3.wav 78 76 81 0 0
+z4.wav 84 82 87 0 0
+z5.wav 90 88 93 0 0
+z6.wav 96 94 99 0 0
+z7.wav 102 100 105 0 0
+z8.wav 108 106 127 0 0

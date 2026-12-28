@@ -1,0 +1,14 @@
+# SPS bank: Scattah Acoustic - recorded instruments from VCSL (Versilian Community Sample Library), CC0
+# folder|group|attack|decay|sustain|release|tone
+001 Upright Piano|Piano|0|127|0|95|127
+002 Vibraphone|Mallet|0|127|0|120|127
+003 Marimba|Mallet|0|127|0|90|127
+004 Kalimba|Mallet|0|127|0|100|127
+005 Glockenspiel|Mallet|0|127|0|120|127
+006 Xylophone|Mallet|0|127|0|80|127
+007 Tubular Bells|Mallet|0|127|0|127|127
+008 Concert Harp|Strings|0|127|0|110|127
+009 Harpsichord|Piano|0|127|0|70|127
+010 Balafon|Mallet|0|127|0|80|127
+011 Zither|Strings|0|127|0|100|127
+012 Mbira|Mallet|0|127|0|100|127
