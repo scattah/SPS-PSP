@@ -1,0 +1,7 @@
+# file root lo hi loopStart loopEnd  (SPS Ney: 017 Ney)
+z1.wav 55 0 58 1764 21564
+z2.wav 61 59 64 1764 21572
+z3.wav 67 65 70 1764 21620
+z4.wav 73 71 76 1764 21612
+z5.wav 79 77 82 1764 21620
+z6.wav 85 83 127 1764 21612

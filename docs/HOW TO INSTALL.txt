@@ -4,7 +4,7 @@ SPS (Scattah Portable Studio) - how to install
 You need
   - A PSP that runs homebrew (custom firmware like ARK-4 or PRO).
     No custom firmware yet? Follow psp.cfw.guide first.
-  - About 50 MB free on the Memory Stick (the General MIDI bank is a lot
+  - About 120 MB free on the Memory Stick (the General MIDI bank is a lot
     of small files), plus room for your own sounds.
 
 Install

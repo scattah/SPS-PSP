@@ -1,0 +1,18 @@
+# SPS kit: file|channel name|root key (0 = none). Load kit fills the rack with the first 8.
+# Synthesized by tools/sounds/make_kits.py: free to use and share.
+01 Kick - Daf Dum.wav|Kick|0
+02 808 - Low Dum.wav|808|60
+03 Snare - Tombak Tak.wav|Snare|0
+04 Clap - Clap.wav|Clap|0
+05 Hat - Finger Snap.wav|Hat|0
+06 OpenHat - Daf Rings.wav|OpenHat|0
+07 Perc - Daf Tak.wav|Perc|0
+08 Crash - Ring Shake.wav|Crash|0
+09 Tom - Tombak Tom.wav|Tom|0
+10 Tom2 - Tombak Deep.wav|Tom2|0
+11 Roll - Riz Roll.wav|Roll|0
+12 Slap - Daf Slap.wav|Slap|0
+13 Dayereh - Dayereh.wav|Dayereh|0
+14 Zang - Zang.wav|Zang|0
+15 Vox - Hey.wav|Vox|0
+16 Impact - Big Daf.wav|Impact|0

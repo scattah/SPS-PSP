@@ -170,6 +170,7 @@ static int stick_axis(int v)
 
 void plat_pad(PadRaw *p)
 {
+    memset(p, 0, sizeof(*p)); /* no touchscreen on PSP: p->touch must read 0, not whatever was on the stack */
 #ifdef PFL_AUTOTEST
     step_script();
     p->held = s_holdMask, p->ax = s_ax, p->ay = s_ay;

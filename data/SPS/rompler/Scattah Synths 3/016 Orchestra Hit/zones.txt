@@ -1,0 +1,8 @@
+# file root lo hi loopStart loopEnd  (SPS Orchestra Hit: 016 Orchestra Hit)
+z1.wav 42 0 45 0 0
+z2.wav 48 46 51 0 0
+z3.wav 54 52 57 0 0
+z4.wav 60 58 63 0 0
+z5.wav 66 64 69 0 0
+z6.wav 72 70 75 0 0
+z7.wav 78 76 127 0 0

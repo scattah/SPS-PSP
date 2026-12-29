@@ -1,0 +1,19 @@
+# SPS bank: Scattah World (made by tools/sounds/make_banks.py, free to use and share)
+# folder|group|attack|decay|sustain|release|tone
+001 Oud|Guitar|0|127|0|85|127
+002 Rubab|Guitar|0|127|0|80|127
+003 Saz|Guitar|0|127|0|90|127
+004 Setar|Guitar|0|127|0|90|127
+005 Tar|Guitar|0|127|0|85|127
+006 Santoor|Mallet|0|127|0|110|127
+007 Harmonium|Organ|10|127|124|35|127
+008 Tumbi|Pluck|0|127|0|60|127
+009 Kamancheh|Strings|24|127|118|65|127
+010 Kora|Strings|0|127|0|100|127
+011 Koto|Strings|0|127|0|100|127
+012 Sarangi|Strings|20|127|120|60|127
+013 Tanpura Drone|Strings|40|127|122|110|127
+014 Throat Drone|Vocal|50|127|122|100|127
+015 Bansuri|Wind|20|127|122|60|127
+016 Duduk|Wind|26|127|120|70|127
+017 Ney|Wind|22|127|120|60|127

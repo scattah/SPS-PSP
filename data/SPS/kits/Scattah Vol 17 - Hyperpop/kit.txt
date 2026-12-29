@@ -1,0 +1,18 @@
+# SPS kit: file|channel name|root key (0 = none). Load kit fills the rack with the first 8.
+# Synthesized by tools/sounds/make_kits.py: free to use and share.
+01 Kick - Clip Kick.wav|Kick|0
+02 808 - Bright 808.wav|808|60
+03 Snare - Pop Snare.wav|Snare|0
+04 Clap - Wide Clap.wav|Clap|0
+05 Hat - Digital Hat.wav|Hat|0
+06 OpenHat - Bit Hat.wav|OpenHat|0
+07 Perc - Bubble.wav|Perc|0
+08 Crash - Glass.wav|Crash|0
+09 Coin - Coin.wav|Coin|0
+10 Glitch - Glitch.wav|Glitch|0
+11 Glitch2 - Glitch 2.wav|Glitch2|0
+12 Vox - Chip Ah.wav|Vox|0
+13 Laser - Laser.wav|Laser|0
+14 Zap - Zap.wav|Zap|0
+15 Riser - Riser.wav|Riser|0
+16 Impact - Impact.wav|Impact|0

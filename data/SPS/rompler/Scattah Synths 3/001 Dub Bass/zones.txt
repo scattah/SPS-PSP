@@ -1,0 +1,8 @@
+# file root lo hi loopStart loopEnd  (SPS Dub Bass: 001 Dub Bass)
+z1.wav 24 0 27 1764 15249
+z2.wav 30 28 33 1764 15113
+z3.wav 36 34 39 1764 14912
+z4.wav 42 40 45 1764 14875
+z5.wav 48 46 51 1764 14912
+z6.wav 54 52 57 1764 14994
+z7.wav 60 58 127 1764 14996

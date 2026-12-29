@@ -47,6 +47,11 @@ static const uint32_t k_roles[SKIN_COUNT][ROLE_COUNT] = {
     { 0xFFE6F0, 0xF8C3D9, 0x5B3A66, 0xFF4F9A, 0x8FD3F5, 0x5CCFA0 },
     { 0x343D43, 0x5A666E, 0xDCE2E6, 0xF7941D, 0x76565F, 0x7DD34F },
     { 0x221D1F, 0x463D41, 0xF2EAEC, 0xE8203F, 0x6C2A3A, 0x4DD6A0 }, /* SPS: Scattah crimson on warm charcoal */
+    { 0x1B2026, 0x384450, 0xE8F0F6, 0x20B8F0, 0x1F4A66, 0x4DD6A0 }, /* the same look in other neons (y2k_tint) */
+    { 0x1A1F1B, 0x36443A, 0xEAF4EC, 0x58E020, 0x2B5426, 0xE8D840 },
+    { 0x211D18, 0x463E32, 0xF6F0E4, 0xF0B020, 0x604A1C, 0x4DD6A0 },
+    { 0x1E1A24, 0x40374C, 0xF0EAF6, 0xA84CFF, 0x4A2C6E, 0x4DD6A0 },
+    { 0x1C1C1E, 0x3E3E42, 0xF0F0F2, 0xE8E8EE, 0x5A5A62, 0x9AD0C0 },
 };
 
 static uint32_t s_mine[ROLE_COUNT];
@@ -169,7 +174,9 @@ Col skin_map(Col c);
 void skin_set(int id)
 {
     s_id = id < 0 || id >= SKIN_COUNT ? SKIN_CLASSIC : id;
-    g_y2k = s_id == SKIN_SCATTAH;
+    g_y2k = s_id >= SKIN_SCATTAH;
+    static const short hue[] = { -1, 196, 100, 42, 272, -2 };
+    y2k_set_hue(g_y2k ? hue[s_id - SKIN_SCATTAH] : -1);
     gfx_set_crisp(0);
     gfx_set_text_map(NULL);
     if (s_id == SKIN_CLASSIC) return;

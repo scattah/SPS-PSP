@@ -7,7 +7,7 @@ This takes about five minutes if your PSP already runs homebrew.
 - **A PSP with custom firmware.** SPS is homebrew, and an unmodded PSP won't start it. ARK-4 and
   PRO both work. If your PSP isn't modded yet, follow [psp.cfw.guide](https://psp.cfw.guide/) first,
   then come back here.
-- **About 50 MB free on the Memory Stick.** The General MIDI sounds are a lot of small files, so they
+- **About 120 MB free on the Memory Stick.** The General MIDI sounds are a lot of small files, so they
   take more space than the download size suggests. Leave room for your own samples as well.
 - **A way to get files onto the Memory Stick:** a USB cable (mini-USB for PSP-1000/2000/3000,
   the PSP Go cable for the Go) or a Memory Stick card reader.

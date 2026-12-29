@@ -1,0 +1,8 @@
+# file root lo hi loopStart loopEnd  (SPS Sarangi: 012 Sarangi)
+z1.wav 48 0 51 1764 21654
+z2.wav 54 52 57 1764 21550
+z3.wav 60 58 63 1764 21570
+z4.wav 66 64 69 1764 21609
+z5.wav 72 70 75 1764 21612
+z6.wav 78 76 81 1764 21609
+z7.wav 84 82 127 1764 21612

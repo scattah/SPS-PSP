@@ -12,7 +12,10 @@ extern int g_y2k;
 #define Y2K_RED 0xE8203F
 #define Y2K_HOT 0xFF4D6D
 
-/* rgb888 -> raw colour */
+/* the neon: -1 = crimson as drawn, 0..359 = every crimson becomes this hue, -2 = every crimson becomes silver */
+void y2k_set_hue(int hue);
+uint32_t y2k_tint(uint32_t rgb);
+/* rgb888 -> raw colour, in the theme's neon */
 Col y2k_c(uint32_t rgb);
 uint32_t y2k_mix(uint32_t a, uint32_t b, int t256);
 uint32_t y2k_scale(uint32_t a, int k256);

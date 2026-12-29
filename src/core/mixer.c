@@ -1655,8 +1655,14 @@ HOT void mixer_render(Mixer *m, const Project *p, Transport *t, int16_t *out, ui
             for (int k = 1; k < MIX_TRACKS; k++)
                 for (int fs = 0; fs < FX_SLOTS; fs++) {
                     int ty = p->insFx[k][fs].type;
-                    if (ty == FXT_DELAY || ty == FXT_CHORUS || ty == FXT_FLANGER || ty == FXT_PHASER) busy |= 1u << k;
+                    if (spsfx_has_tail(ty)) busy |= 1u << k;
                 }
+        {   /* tell the tempo-synced effects where the song is */
+            float tl = (float)m->tickLenQ16 / 65536.0f;
+            const float tpb = DSFL_TICKS_PER_BAR / 4.0f;
+            if (tl > 0 && gbPlay) spsfx_clock((t->tick - (float)m->tickAccQ16 / 65536.0f / tl + DSFL_TICKS_PER_BAR) / tpb, 1.0f / (tl * tpb));
+            else spsfx_clock(0, 0);
+        }
         int anyRev = 0, anySend = 0;
         uint32_t tFx = 0, ducked = 0;
         for (int k = 0; k < MIX_TRACKS; k++) {

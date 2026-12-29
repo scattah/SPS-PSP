@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0
+
+- **15 new plug-ins (28 in all):** Reverb, Tape Echo, Reverse, Pump, Step Gate, Noise Gate, Auto Wah, Ring Mod, Resonator,
+  Rotary, Vinyl, Radio, Wavefolder, Sub Boost and Punch. Tape Echo, Reverse, Pump and Step Gate follow the tempo.
+- **One-press chains:** the CHAIN knob on every FX page fills all three slots. 16 chains, from Lo-Fi Tape and 808 Grit to Trance Chop.
+- **12 new drum kits (21 in all):** Phonk, Plugg, Rage, UK Garage, Amapiano, Reggaeton, Drum & Bass, Hyperpop, Dhol & Tabla,
+  Daf & Tombak, Toronto Dark, and FX & Transitions.
+- **2 new banks, 36 instruments:** Scattah Synths 3, and Scattah World with santoor, setar, tar, oud, rubab, saz, ney, sarangi and more.
+- **Visualizer (SELECT > Visualizer):** seven full-screen scenes that move with the music. Press △ there to run one under the Channel rack.
+- **Five neon themes:** Ice, Toxic, Gold, Violet and Chrome.
+- The browser lists numbered folders in order (Vol 2 before Vol 10).
+- **Fixed:** the title screen could ignore START.
+- **Fixed:** the app could be built with its system libraries out of order.
+- **Fixed:** Chorus, Flanger and Delay could read one sample past the end of their memory.
+
+Songs from 1.0 open as before. This update has new sounds, so copy the whole `SPS` folder, not just `EBOOT.PBP`.
+
 ## 1.0.0 - preview (2027)
 
 The first SPS release, for PSP and PS Vita.

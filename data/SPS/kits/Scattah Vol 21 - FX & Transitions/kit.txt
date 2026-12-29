@@ -1,0 +1,18 @@
+# SPS kit: file|channel name|root key (0 = none). Load kit fills the rack with the first 8.
+# Synthesized by tools/sounds/make_kits.py: free to use and share.
+01 Riser - Noise Riser.wav|Riser|0
+02 Riser2 - Tone Riser.wav|Riser2|0
+03 Riser3 - Fast Riser.wav|Riser3|0
+04 Fall - Noise Fall.wav|Fall|0
+05 Drop - Sub Drop.wav|Drop|0
+06 Impact - Impact.wav|Impact|0
+07 Boom - Deep Boom.wav|Boom|0
+08 Tape - Tape Stop.wav|Tape|0
+09 RevCrsh - Reverse Crash.wav|RevCrsh|0
+10 RevClap - Reverse Clap.wav|RevClap|0
+11 Siren - Siren.wav|Siren|0
+12 Horn - Air Horn.wav|Horn|0
+13 Laser - Laser.wav|Laser|0
+14 Zap - Zap.wav|Zap|0
+15 Glitch - Glitch Run.wav|Glitch|0
+16 Heart - Heartbeat.wav|Heart|0

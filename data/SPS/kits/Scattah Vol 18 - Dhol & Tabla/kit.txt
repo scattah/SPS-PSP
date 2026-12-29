@@ -1,0 +1,18 @@
+# SPS kit: file|channel name|root key (0 = none). Load kit fills the rack with the first 8.
+# Synthesized by tools/sounds/make_kits.py: free to use and share.
+01 Kick - Dhol Low.wav|Kick|0
+02 808 - Bayan Ge.wav|808|60
+03 Snare - Dhol High.wav|Snare|0
+04 Clap - Clap.wav|Clap|0
+05 Hat - Tabla Te.wav|Hat|0
+06 OpenHat - Ghungroo.wav|OpenHat|0
+07 Perc - Tabla Na.wav|Perc|0
+08 Crash - Manjira.wav|Crash|0
+09 Tin - Tabla Tin.wav|Tin|0
+10 Ge - Bayan Bend.wav|Ge|0
+11 Ka - Bayan Ka.wav|Ka|0
+12 Roll - Dhol Roll.wav|Roll|0
+13 Dholak - Dholak.wav|Dholak|0
+14 Vox - Hoi.wav|Vox|0
+15 Tumbi - Tumbi Hit.wav|Tumbi|0
+16 Impact - Big Dhol.wav|Impact|0

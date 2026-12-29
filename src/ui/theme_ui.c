@@ -4,9 +4,10 @@
 #include "app.h"
 #include "skin.h"
 
-static const char *const k_name[SKIN_COUNT] = { "Slate", "Dark", "Game Boy", "Candy", "My Theme", "Scattah" };
+static const char *const k_name[SKIN_COUNT] = { "Slate", "Dark", "Game Boy", "Candy", "My Theme", "Scattah",
+    "Ice", "Toxic", "Gold", "Violet", "Chrome" };
 static const char *const k_roleLabel[ROLE_COUNT] = { "Background", "Panels", "Text", "Accent", "Steps", "Meters" };
-static const int k_order[SKIN_COUNT] = { SKIN_SCATTAH, SKIN_CLASSIC, SKIN_DARK, SKIN_CANDY, SKIN_GAMEBOY, SKIN_MINE };
+static const int k_order[SKIN_COUNT] = { SKIN_SCATTAH, SKIN_ICE, SKIN_TOXIC, SKIN_GOLD, SKIN_VIOLET, SKIN_CHROME, SKIN_CLASSIC, SKIN_DARK, SKIN_CANDY, SKIN_GAMEBOY, SKIN_MINE };
 
 #define TD_W 352
 #define TD_H 206
@@ -16,7 +17,7 @@ static const int k_order[SKIN_COUNT] = { SKIN_SCATTAH, SKIN_CLASSIC, SKIN_DARK, 
 #define TL_W 118
 #define TR_X (TD_X + 134)
 #define TR_W (TD_W - 142)
-#define T_RH 18
+#define T_RH 15
 #define R_RH 16
 #define SW_W 22
 #define SW_H 12
@@ -57,7 +58,7 @@ void theme_draw(App *a, Surf *s)
         ui_text_box(s, F_SMALL, TL_X + 6, y, 62, T_RH - 1, k_name[id], on ? HEXC(0xFFC27A) : C_TEXT, AL_L);
         for (int k = 0; k < 3; k++) {
             static const int rl[3] = { ROLE_BG, ROLE_PANEL, ROLE_ACCENT };
-            chip(s, TL_X + 72 + k * 14, y + 4, 12, 9, theme_role_now(id, rl[k]), 0);
+            chip(s, TL_X + 72 + k * 14, y + 3, 12, 9, theme_role_now(id, rl[k]), 0);
         }
     }
     gfx_vline(s, TR_X - 5, y0, TD_H - TITLE_H - 14, C_LINE);

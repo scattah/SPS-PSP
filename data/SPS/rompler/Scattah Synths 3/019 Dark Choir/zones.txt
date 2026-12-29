@@ -1,0 +1,8 @@
+# file root lo hi loopStart loopEnd  (SPS Dark Choir: 019 Dark Choir)
+z1.wav 40 0 43 1764 23705
+z2.wav 46 44 49 1764 23901
+z3.wav 52 50 55 1764 23839
+z4.wav 58 56 61 1764 23806
+z5.wav 64 62 67 1764 23839
+z6.wav 70 68 73 1764 23806
+z7.wav 76 74 127 1764 23805

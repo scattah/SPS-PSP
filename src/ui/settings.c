@@ -5,8 +5,9 @@
 #include "audio_ds.h"
 #include "storage.h"
 #include "skin.h"
+#include "visual.h"
 
-Settings g_set = { .buf = 1, .light = 0, .voices = 3, .cpu = 2, .fps30 = 0, .saver = 1, .perf = 0, .dead = 2, .knobDpad = 0, .noteCopyHold = 0, .autosave = 1, .touch = 1, .theme = SKIN_SCATTAH };
+Settings g_set = { .buf = 1, .light = 0, .voices = 3, .cpu = 2, .fps30 = 0, .saver = 1, .perf = 0, .dead = 2, .knobDpad = 0, .noteCopyHold = 0, .autosave = 1, .touch = 1, .theme = SKIN_SCATTAH, .backdrop = 1 };
 
 static const int k_buf[] = { 256, 512, 768, 1024, 2048 };
 static const int k_voices[] = { 8, 12, 16, 24 };
@@ -83,7 +84,7 @@ void settings_save(void)
     fprintf(f, "buffer=%d\r\nrate=%d\r\nvoices=%d\r\ncpu=%d\r\nfps=%d\r\nsaver=%d\r\nknobs=%s\r\ndeadzone=%d\r\nperf=%d\r\nnotecopy=%s\r\nautosave=%d\r\n", k_buf[g_set.buf],
         g_set.light ? 22050 : 44100, k_voices[g_set.voices], k_cpu[g_set.cpu], g_set.fps30 ? 30 : 60, g_set.saver, g_set.knobDpad ? "dpad" : "stick", k_dead[g_set.dead], g_set.perf,
         g_set.noteCopyHold ? "hold" : "tap", g_set.autosave);
-    fprintf(f, "touch=%s\r\n", (const char *[]){ "both", "front", "back", "off" }[g_set.touch & 3]);
+    fprintf(f, "backdrop=%d\r\ntouch=%s\r\n", g_set.backdrop, (const char *[]){ "both", "front", "back", "off" }[g_set.touch & 3]);
     fclose(f);
 }
 
@@ -119,6 +120,7 @@ void settings_load(void)
         else if (sscanf(line, "perf=%d", &v) == 1) g_set.perf = v != 0;
         else if (!strncmp(line, "notecopy=", 9)) g_set.noteCopyHold = !strncmp(line + 9, "hold", 4);
         else if (sscanf(line, "autosave=%d", &v) == 1) g_set.autosave = v != 0;
+        else if (sscanf(line, "backdrop=%d", &v) == 1) g_set.backdrop = v >= 0 && v <= VIS_COUNT ? v : 1;
         else if (!strncmp(line, "touch=", 6))
             g_set.touch = !strncmp(line + 6, "both", 4) ? 0 : !strncmp(line + 6, "back", 4) ? 2 : !strncmp(line + 6, "off", 3) ? 3 : 1;
     }

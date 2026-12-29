@@ -3,6 +3,7 @@
 #include <math.h>
 #include "y2k.h"
 #include "pfl.h"
+#include "visual.h"
 #include "skin.h"
 #include "app.h"
 #include "audio_ds.h"
@@ -301,6 +302,11 @@ static void draw_all(App *a)
 {
     Surf *s = &a->s;
     audit_frame();
+    if (a->overlay == OV_VIS) {
+        vis_draw(a, s);
+        if (g_set.perf) draw_perf(s);
+        return;
+    }
     gfx_fill(s, 0, TB_H, GW, GH - TB_H - HINT_H, HEXC(0x2B3236));
     switch (a->scr) {
     case SC_BROWSER: br_draw(a, s); break;
@@ -490,6 +496,7 @@ static void handle(App *a, In *in)
     case OV_SAVEAS: saveas_input(a, in); return;
     case OV_QUAD: quad_input(a, in); return;
     case OV_SHARE: share_input(a, in); return;
+    case OV_VIS: vis_input(a, in); return;
     default: break;
     }
     if (in->lTap || in->rTap) {
@@ -570,6 +577,7 @@ static int frame_wanted(App *a, const In *in)
         if (g_set.fps30 && s_idle > 0) return !(a->frame & 1);
         return 1;
     }
+    if (a->overlay == OV_VIS) return 1;
     if (g_set.saver && s_idle > 120 && a->statusT <= 0) return !(a->frame & 3);
     return 1;
 }

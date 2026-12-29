@@ -1,0 +1,10 @@
+# file root lo hi loopStart loopEnd  (SPS Night Pad: 011 Night Pad)
+z1.wav 36 0 39 1764 23677
+z2.wav 42 40 45 1764 23695
+z3.wav 48 46 51 1764 23846
+z4.wav 54 52 57 1764 23814
+z5.wav 60 58 63 1764 23846
+z6.wav 66 64 69 1764 23814
+z7.wav 72 70 75 1764 23803
+z8.wav 78 76 81 1764 23814
+z9.wav 84 82 127 1764 23824

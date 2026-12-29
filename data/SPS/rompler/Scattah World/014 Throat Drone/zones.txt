@@ -1,0 +1,6 @@
+# file root lo hi loopStart loopEnd  (SPS Throat Drone: 014 Throat Drone)
+z1.wav 33 0 36 1764 23814
+z2.wav 39 37 42 1764 23876
+z3.wav 45 43 48 1764 23814
+z4.wav 51 49 54 1764 23876
+z5.wav 57 55 127 1764 23814

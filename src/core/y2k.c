@@ -1,9 +1,47 @@
 #include <math.h>
+#include <string.h>
 #include "y2k.h"
 
 int g_y2k;
 
-Col y2k_c(uint32_t h) { return (Col)(HEXC(h) & 0x7FFF); }
+static int s_hue = -1;
+static Col s_tint[32768];       /* 0 = not worked out yet */
+void y2k_set_hue(int hue)
+{
+    if (hue == s_hue) return;
+    s_hue = hue;
+    memset(s_tint, 0, sizeof(s_tint));
+}
+
+/* only the crimsons (hue 322-358) turn, so greens, blues and a pattern somebody coloured red stay what they are */
+uint32_t y2k_tint(uint32_t c)
+{
+    if (s_hue == -1) return c;
+    int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255, mn = g < b ? g : b, d = r - mn;
+    if (r <= g || r <= b || d < 5 || b < g) return c;
+    int back = (b - g) * 60 / d;                    /* degrees short of 360 */
+    if (back < 2 || back > 38) return c;
+    if (s_hue == -2) { int v = (r * 5 + mn * 3) / 8; return (uint32_t)(v << 16 | v << 8 | (v + 6 > 255 ? 255 : v + 6)); }
+    float h = (float)((s_hue + 9 - back + 360) % 360) / 60.0f, f = h - (int)h;
+    int q = r - (int)(d * f), t = mn + (int)(d * f), R, G, B;
+    switch ((int)h) {
+    case 0: R = r, G = t, B = mn; break;
+    case 1: R = q, G = r, B = mn; break;
+    case 2: R = mn, G = r, B = t; break;
+    case 3: R = mn, G = q, B = r; break;
+    case 4: R = t, G = mn, B = r; break;
+    default: R = r, G = mn, B = q; break;
+    }
+    return (uint32_t)(R << 16 | G << 8 | B);
+}
+
+Col y2k_c(uint32_t h)
+{
+    Col c = (Col)(HEXC(h) & 0x7FFF);
+    if (s_hue == -1) return c;
+    if (!s_tint[c]) s_tint[c] = (Col)((HEXC(y2k_tint(h)) & 0x7FFF) | 0x8000);
+    return (Col)(s_tint[c] & 0x7FFF);
+}
 
 uint32_t y2k_mix(uint32_t a, uint32_t b, int t)
 {
@@ -29,8 +67,10 @@ static inline void put(Surf *s, int x, int y, Col c)
 void y2k_grad(Surf *s, int x, int y, int w, int h, uint32_t top, uint32_t bot)
 {
     for (int j = 0; j < h; j++) {
+        if ((unsigned)(y + j) >= GH) continue;
         Col c = y2k_c(y2k_mix(top, bot, h > 1 ? j * 256 / (h - 1) : 0));
-        for (int i = 0; i < w; i++) put(s, x + i, y + j, c);
+        int a = x < 0 ? 0 : x, b = x + w > GW ? GW : x + w;
+        for (Col *d = s->px + (y + j) * GW + a, *e = d + (b > a ? b - a : 0); d < e; d++) *d = c;
     }
 }
 
@@ -57,6 +97,7 @@ void y2k_pad(Surf *s, int x, int y, int w, int h, uint32_t top, uint32_t bot, ui
 
 void y2k_glow(Surf *s, int x, int y, int w, int h, uint32_t rgb, int a16)
 {
+    rgb = y2k_tint(rgb);
     int R = (rgb >> 19) & 31, G = (rgb >> 11) & 31, B = (rgb >> 3) & 31;
     for (int ring = 1; ring <= 2; ring++) {
         int a = ring == 1 ? a16 : a16 / 2;

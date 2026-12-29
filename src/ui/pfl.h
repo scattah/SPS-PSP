@@ -20,7 +20,7 @@ typedef struct {
     int tDown, tUp, tHeld, tx, ty, tsx, tsy, tMoved, tDouble;
 } In;
 
-enum { OV_NONE = 0, OV_CHAN, OV_MENU, OV_FILES, OV_KB, OV_SYRUM, OV_HELP, OV_CHORD, OV_GB, OV_SETTINGS, OV_THEME, OV_PATMENU, OV_COLOUR, OV_USB, OV_AUTOTGT, OV_AUTO, OV_CONFIRM, OV_SAVEAS, OV_QUAD, OV_SHARE };
+enum { OV_NONE = 0, OV_CHAN, OV_MENU, OV_FILES, OV_KB, OV_SYRUM, OV_HELP, OV_CHORD, OV_GB, OV_SETTINGS, OV_THEME, OV_PATMENU, OV_COLOUR, OV_USB, OV_AUTOTGT, OV_AUTO, OV_CONFIRM, OV_SAVEAS, OV_QUAD, OV_SHARE, OV_VIS };
 enum { P_NEW = 0, P_OPEN, P_MIDI, P_OPENFILE };
 enum { COL_CHANNEL = 0, COL_PATTERN, COL_TRACK };
 
@@ -244,7 +244,7 @@ enum { KB_PROJECT = 0, KB_CHANNEL, KB_PATTERN, KB_TRACK, KB_TEMPLATE, KB_COLLECT
 typedef struct { uint32_t handleUs, drawUs, presentUs; int fps10, audioPct, valid; } UiPerf;
 const UiPerf *ui_perf(void);
 
-typedef struct { int buf, light, voices, cpu, fps30, saver, perf, dead, knobDpad, theme, noteCopyHold, autosave, touch; } Settings;
+typedef struct { int buf, light, voices, cpu, fps30, saver, perf, dead, knobDpad, theme, noteCopyHold, autosave, touch, backdrop; } Settings;
 void autotgt_open(App *a);
 void autotgt_draw(App *a, Surf *s);
 void autotgt_input(App *a, In *in);

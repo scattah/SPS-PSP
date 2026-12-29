@@ -1,0 +1,18 @@
+# SPS kit: file|channel name|root key (0 = none). Load kit fills the rack with the first 8.
+# Synthesized by tools/sounds/make_kits.py: free to use and share.
+01 Kick - Drift Kick.wav|Kick|0
+02 808 - Dirty 808.wav|808|60
+03 Snare - Snare.wav|Snare|0
+04 Clap - Memphis Clap.wav|Clap|0
+05 Hat - Hat.wav|Hat|0
+06 OpenHat - Open Hat.wav|OpenHat|0
+07 Bell - Phonk Bell.wav|Bell|0
+08 Crash - Crash.wav|Crash|0
+09 Kick2 - Blown Kick.wav|Kick2|0
+10 808 2 - Long 808.wav|808 2|60
+11 Bell2 - Soft Bell.wav|Bell2|0
+12 Vox - Tape Hey.wav|Vox|0
+13 Hat2 - Tight Hat.wav|Hat2|0
+14 Tape - Tape Stop.wav|Tape|0
+15 Laser - Laser.wav|Laser|0
+16 Impact - Impact.wav|Impact|0

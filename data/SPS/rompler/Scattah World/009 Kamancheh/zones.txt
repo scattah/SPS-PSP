@@ -1,0 +1,8 @@
+# file root lo hi loopStart loopEnd  (SPS Kamancheh: 009 Kamancheh)
+z1.wav 52 0 55 1764 21565
+z2.wav 58 56 61 1764 21630
+z3.wav 64 62 67 1764 21631
+z4.wav 70 68 73 1764 21630
+z5.wav 76 74 79 1764 21598
+z6.wav 82 80 85 1764 21607
+z7.wav 88 86 127 1764 21615

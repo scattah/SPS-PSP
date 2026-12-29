@@ -5,7 +5,10 @@
 
 enum {
     FXT_OFF = 0, FXT_FILTER, FXT_DRIVE, FXT_LOFI, FXT_CHORUS, FXT_PHASER, FXT_COMP, FXT_WIDE, FXT_TREM,
-    FXT_DELAY, FXT_FLANGER, FXT_LIMIT, FXT_EXCITE, FXT_TONE, FXT_COUNT
+    FXT_DELAY, FXT_FLANGER, FXT_LIMIT, FXT_EXCITE, FXT_TONE,
+    /* 1.1: added at the end, so songs saved by 1.0 keep their effects */
+    FXT_REVERB, FXT_TAPE, FXT_REVERSE, FXT_PUMP, FXT_GATE, FXT_NGATE, FXT_WAH, FXT_RING, FXT_RESON, FXT_ROTARY,
+    FXT_VINYL, FXT_RADIO, FXT_FOLD, FXT_SUB, FXT_PUNCH, FXT_COUNT
 };
 #define FX_SLOTS 3
 
@@ -24,6 +27,15 @@ void spsfx_defaults(FxSlot *f, int type);
 void spsfx_process(const FxSlot *f, int k, int slot, int32_t *l, int32_t *r, uint32_t n, uint32_t rate);
 /* one press mastering on the master: Tone EQ, glue Compressor, Limiter */
 void spsfx_master_chain(FxSlot *slots);
+/* where the song is, once per audio block: the beat at its first sample and beats per sample (tempo-synced effects) */
+void spsfx_clock(double beat, float beatsPerSample);
+/* does this effect go on sounding after its input stops? */
+int spsfx_has_tail(int type);
+/* one-press chains: each fills all three slots */
+int spsfx_chain_count(void);
+const char *spsfx_chain_name(int i);
+int spsfx_chain_of(const FxSlot *slots);      /* which chain these three effects are, -1 = none */
+void spsfx_chain_apply(FxSlot *slots, int i);
 /* forget all effect state (on stop, song load) */
 void spsfx_reset(void);
 

@@ -1,6 +1,7 @@
 # SPS design rules
 
 Every screen follows these rules. A screen that breaks one is a bug, the same as a crash.
+The neon themes (Ice, Toxic, Gold, Violet, Chrome) are the Scattah look with its crimson turned to another hue by `y2k_c`.
 The default look is the Scattah theme: chrome bars, charcoal windows, neon crimson for what's active.
 
 ## 1. The look

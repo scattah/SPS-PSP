@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "pfl.h"
+#include "visual.h"
 #include "skin.h"
 #include "y2k.h"
 #include "app.h"
@@ -174,7 +175,8 @@ void rack_draw(App *a, Surf *s)
         if (a->rkRow == ch && a->rkCol >= 0 && a->rkCol < RK_VIS && base + a->rkCol < len)
             ui_focus(s, step_x(a->rkCol) - 1, y, ST_W + 2, RK_RH);
     }
-    int rows = p->numChannels + (p->numChannels < DSFL_CHANNELS);
+    int rows = p->numChannels + (p->numChannels < DSFL_CHANNELS), used = rows - a->rkScroll;
+    if (used < RK_ROWS && !a->overlay) vis_backdrop(a, s, WIN_X + 2, RK_Y + used * RK_RH + 2, 460 - WIN_X, IN_B - (RK_Y + used * RK_RH + 2));
     ui_scroll(s, 466, RK_Y, RK_ROWS * RK_RH, a->rkScroll, RK_ROWS, rows);
 }
 

@@ -83,11 +83,28 @@ typedef struct {
     char name[64];
     uint8_t dir;
 } Ent;
+/* names in order, with numbers by value: Vol 2 before Vol 10 */
+static int name_cmp(const char *a, const char *b)
+{
+    while (*a && *b) {
+        if (*a >= '0' && *a <= '9' && *b >= '0' && *b <= '9') {
+            char *ea, *eb;
+            long na = strtol(a, &ea, 10), nb = strtol(b, &eb, 10);
+            if (na != nb) return na < nb ? -1 : 1;
+            a = ea, b = eb;
+            continue;
+        }
+        int ca = *a >= 'A' && *a <= 'Z' ? *a + 32 : *a, cb = *b >= 'A' && *b <= 'Z' ? *b + 32 : *b;
+        if (ca != cb) return ca - cb;
+        a++, b++;
+    }
+    return (unsigned char)*a - (unsigned char)*b;
+}
 static int ent_cmp(const void *x, const void *y)
 {
     const Ent *a = x, *b = y;
     if (a->dir != b->dir) return b->dir - a->dir;
-    return strcasecmp(a->name, b->name);
+    return name_cmp(a->name, b->name);
 }
 
 static void list_dir(const char *rel, int depth, int root)

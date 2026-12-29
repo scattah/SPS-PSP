@@ -3,6 +3,7 @@
 #include <strings.h>
 #include <dirent.h>
 #include "pfl.h"
+#include "visual.h"
 #include "app.h"
 #include "audio_ds.h"
 #include "storage.h"
@@ -11,13 +12,13 @@
 
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
-enum { M_NEW, M_OPEN, M_SAVE, M_SAVEAS, M_SEP1, M_EXPSONG, M_EXPPAT, M_MIDI, M_USB, M_SHARE, M_SEP2, M_BPM, M_SWING, M_METRO, M_GB, M_SEP3, M_SETTINGS, M_THEME, M_HELP, M_QUIT, M_N };
+enum { M_NEW, M_OPEN, M_SAVE, M_SAVEAS, M_SEP1, M_EXPSONG, M_EXPPAT, M_MIDI, M_USB, M_SHARE, M_SEP2, M_BPM, M_SWING, M_METRO, M_GB, M_SEP3, M_SETTINGS, M_THEME, M_VIS, M_HELP, M_QUIT, M_N };
 static const char *k_menu[M_N] = { "New song...", "Open song...", "Save", "Save as...", "", "Export song as WAV", "Export pattern as WAV",
-    "Import MIDI...", "USB: add sounds...", "Share to phone...", "", "Tempo", "Swing", "Metronome", "Chop Shop...", "", "Settings...", "Theme...", "How to use SPS", "Quit" };
+    "Import MIDI...", "USB: add sounds...", "Share to phone...", "", "Tempo", "Swing", "Metronome", "Chop Shop...", "", "Settings...", "Theme...", "Visualizer...", "How to use SPS", "Quit" };
 #define MN_X 2
 #define MN_Y (TB_H - 1)
 #define MN_W 190
-#define MN_RH 12
+#define MN_RH 11
 #define MN_SEP 6
 
 static int item_y(int i)
@@ -84,6 +85,7 @@ void menu_input(App *a, In *in)
     case M_GB: gb_open(a); break;
     case M_SETTINGS: settings_open(a); break;
     case M_THEME: theme_open(a); break;
+    case M_VIS: vis_open(a); break;
     case M_USB: usb_open(a); break;
     case M_SHARE: share_open(a); break;
     case M_HELP: a->overlay = OV_HELP; a->ovSel = 0; break;
@@ -493,7 +495,7 @@ static const HelpPage k_help[] = {
     { "Mixer", "Levels, pan and effects for every insert.",
         { { "\x1A\x1B", "Pick an insert (16, scrolls)" }, { "\x18\x19", "Fader, pan, then the effects" }, { "\x06", "Turn it (see Knobs)" },
           { "\x0E  \x0F", "Solo,  mute" }, { "", "Inserts: EQ, delay + reverb sends, duck" },
-          { "\x13+\x10", "FX 1-3: 13 plug-ins on every insert + master" }, { "\x0E", "On the master: Master it (one press)" },
+          { "\x13+\x10", "FX 1-3: 28 plug-ins, CHAIN: 16 presets" }, { "\x0E", "On the master: Master it (one press)" },
           { "\x12+\x10", "Chop Shop on this insert (up to 4)" } } },
     { "Knobs + faders", "One way to turn everything.",
         { { "\x06 \x1E", "Turn.  Push further = turns faster" }, { "\x12/\x13 + \x06", "Same, ten times finer" },
@@ -506,7 +508,7 @@ static const HelpPage k_help[] = {
           { "\x13+\x0E", "Delete a point" }, { "\x12+\x06", "Bend the curve" }, { "\x12+\x10", "Playlist: just this bar" } } },
     { "Settings + files", "Saving, exporting and the app itself.",
         { { "\x1C", "Save, Save as, Open, New, export WAV" }, { "\x1C", "USB: add sounds from a PC (no quitting)" },
-          { "\x1C", "Settings: buffer, CPU, knobs, stick" }, { "\x1C", "Theme: Classic, Dark, Candy, Game Boy, yours" },
+          { "\x1C", "Settings: buffer, CPU, knobs, stick" }, { "\x1C", "Theme: 11 looks.  Visualizer: 7 scenes" },
           { "", "Hold L + R at start: default settings" },
           { "\x1C", "Save as: new name, template, or a folder" }, { "\x1C", "Share to phone: Wi-Fi page + QR code" },
           { "", "Lost work? Open _autosave or _lastsong" },

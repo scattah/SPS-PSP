@@ -29,7 +29,7 @@ the [Actions page](../../actions) (`SPS-PSP` and `SPS-Vita`).
 The full guide is in [docs/INSTALL.md](docs/INSTALL.md). The short version:
 
 You need a PSP that runs homebrew (custom firmware like ARK-4 or PRO; [psp.cfw.guide](https://psp.cfw.guide/)
-walks you through it) and about 50 MB free on the Memory Stick.
+walks you through it) and about 120 MB free on the Memory Stick.
 
 1. Unzip `SPS-<version>.zip`.
 2. Connect the PSP to your PC (Settings > USB Connection) or put the Memory Stick in a card reader.
@@ -42,10 +42,11 @@ Your stuff lives in `ux0:data/SPS`. The Vita app also reads the PSP version's fo
 ## What's inside
 
 **Sounds**
-- 9 drum kits, 16 sounds each, all made from scratch for SPS: Trap, Drill, Boom Bap, World Percussion,
-  Jersey Club, Afrobeats, R&B, House and Lo-Fi.
-- 4 instrument banks: Scattah Synths and Scattah Synths 2 (30 synth basses, leads, pads, keys,
-  plucks, vocals and a log drum), Scattah Acoustic (piano, vibraphone, marimba, kalimba, harp,
+- 21 drum kits, all made from scratch for SPS: Trap, Drill, Boom Bap, World Percussion, Jersey Club,
+  Afrobeats, R&B, House, Lo-Fi, Phonk, Plugg, Rage, UK Garage, Amapiano, Reggaeton, Drum & Bass, Hyperpop,
+  Dhol & Tabla, Daf & Tombak, Toronto Dark, and FX & Transitions.
+- 6 instrument banks: Scattah Synths 1, 2 and 3 (49 synth basses, leads, pads, keys, plucks and vocals),
+  Scattah World (17: santoor, setar, tar, oud, rubab, saz, ney, duduk, sarangi, kora and more, synthesized), Scattah Acoustic (piano, vibraphone, marimba, kalimba, harp,
   harpsichord and more, recorded instruments) and the 128 General MIDI sounds.
 
 **Instruments**
@@ -56,12 +57,19 @@ Your stuff lives in `ux0:data/SPS`. The Vita app also reads the PSP version's fo
 | Wave Draw | Draw one cycle of a waveform and play it. |
 | Prism | A wavetable synth with its own full-screen editor (OSC, MOD, FX, VOICE) and 87 presets. Load your own wavetables into it. |
 | Quadrosphere | Four stacked layers for big pads, keys, bells, plucks and lo-fi sounds. 55 presets. |
-| Banks | Any instrument from the four sound banks, across the whole keyboard. |
+| Banks | Any instrument from the six sound banks, across the whole keyboard. |
 
-**Effects** - 13 plug-ins, three slots on every mixer insert and on the master (hold R and press △
+**Effects** - 28 plug-ins, three slots on every mixer insert and on the master (hold R and press △
 to flip pages): Filter, Drive, Lo-Fi, Chorus, Phaser, Compressor, Widener, Tremolo, Delay, Flanger,
-Limiter, Exciter and Tone EQ. Every insert also has a 3-band EQ, delay and reverb sends and sidechain
+Limiter, Exciter, Tone EQ, Reverb, Tape Echo, Reverse, Pump, Step Gate, Noise Gate, Auto Wah, Ring Mod,
+Resonator, Rotary, Vinyl, Radio, Wavefolder, Sub Boost and Punch. The CHAIN knob fills all three slots with
+one of 16 ready-made chains. Every insert also has a 3-band EQ, delay and reverb sends and sidechain
 ducking. **Chop Shop** adds half-speed, stutter and volume gating on the master or on up to 4 inserts.
+
+**Visualizer** - SELECT > Visualizer: seven full-screen scenes that move with your beat. △ puts one under the
+Channel rack.
+
+**Themes** - Scattah, Ice, Toxic, Gold, Violet, Chrome, Slate, Dark, Candy, Game Boy and your own.
 
 **Mastering** - on the master strip press ✕ for **Master it**: Tone EQ, a glue compressor and a
 limiter into a -0.3 dB ceiling, in one press (✕ again takes it off). Every knob stays yours to tweak.

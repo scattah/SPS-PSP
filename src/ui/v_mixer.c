@@ -14,7 +14,9 @@
 #define MS_VIS 8
 
 static int s_off = 1;
+static int s_stay;   /* a chain just filled the page: keep the cursor on CHAIN */
 static int s_page;   /* insert or master panel: 0 the built-in sections, then FX 1, FX 2, FX 3 */
+#define P_CHAIN 99     /* the one-press chains, on every FX page */
 #define P_FX 100      /* P_FX + slot * 8 + 0 type, 1 mix, 2 a, 3 b, 4 c */
 
 static void keep_sel(App *a)
@@ -68,6 +70,12 @@ static int get(App *a, int id, int *mn, int *mx, int *bip, char *val)
     case P_RSIZE: *mx = 100; sprintf(val, "%d%%", p->revSize); return p->revSize;
     case P_RDAMP: *mx = 100; sprintf(val, "%d%%", p->revDamp); return p->revDamp;
     }
+    if (id == P_CHAIN) {
+        int c = spsfx_chain_of(p->insFx[a->mxSel]);
+        *mx = spsfx_chain_count();
+        snprintf(val, 28, "%s", c >= 0 ? spsfx_chain_name(c) : "pick one");
+        return c + 1;
+    }
     if (id >= P_FX && id < P_FX + 8 * FX_SLOTS) {
         FxSlot *f = &p->insFx[a->mxSel][(id - P_FX) / 8];
         int w = (id - P_FX) % 8;
@@ -100,6 +108,10 @@ static void set(App *a, int id, int v)
     case P_DFB: p->delayFb = (uint8_t)clampi(v, 0, 90); break;
     case P_RSIZE: p->revSize = (uint8_t)clampi(v, 0, 100); break;
     case P_RDAMP: p->revDamp = (uint8_t)clampi(v, 0, 100); break;
+    case P_CHAIN:
+        spsfx_chain_apply(p->insFx[a->mxSel], clampi(v, 0, spsfx_chain_count()) - 1);
+        s_stay = 1;
+        break;
     default:
         if (id >= P_FX && id < P_FX + 8 * FX_SLOTS) {
             FxSlot *f = &p->insFx[a->mxSel][(id - P_FX) / 8];
@@ -128,6 +140,7 @@ static const Sect k_mst[] = { { "SOFT CLIPPER", 2, { P_THR, P_POST } }, { "DELAY
 
 static const char *lab_of(App *a, int id)
 {
+    if (id == P_CHAIN) return "CHAIN";
     if (id < P_FX) return k_lab[id];
     const FxSlot *f = &a->proj.insFx[a->mxSel][(id - P_FX) / 8];
     int w = (id - P_FX) % 8;
@@ -151,8 +164,8 @@ static int sects(App *a, Sect *out, char hb[3][28])
     snprintf(hb[1], 28, "%s", f->type ? spsfx_name(f->type) : "turn TYPE to pick an effect");
     for (int i = 0; i < 3; i++) out[1].ids[i] = base + 2 + i;
     out[1].head = hb[1], out[1].n = np;
-    snprintf(hb[2], 28, "%s", a->mxSel ? "R + TRIANGLE: next page" : "CROSS: one-press master");
-    out[2].head = hb[2], out[2].n = 0;
+    snprintf(hb[2], 28, "%s", "ONE-PRESS CHAINS");
+    out[2].head = hb[2], out[2].n = 1, out[2].ids[0] = P_CHAIN;
     return 3;
 }
 
@@ -173,6 +186,7 @@ static int panel(App *a, Cell *c)
             e->kind = CK_KNOB;
             e->id = sc[k].ids[i];
             e->label = lab_of(a, e->id);
+            if (e->id == P_CHAIN) x0 = FX_X + 4, w = FX_W - 8;
             e->x = (int16_t)(x0 + i * w), e->y = (int16_t)(SECT_Y0 + k * SECT_H + 16), e->w = (int16_t)w, e->h = 41;
             e->v = get(a, e->id, &e->mn, &e->mx, &e->bip, e->val);
         }
@@ -273,6 +287,9 @@ void mix_draw(App *a, Surf *s)
     }
     Cell c[12];
     int n = panel(a, c);
+    for (int i = 0; s_stay && i < n; i++)
+        if (c[i].id == P_CHAIN) a->mxRow = i;
+    s_stay = 0;
     cells_draw(s, c, n, a->mxRow >= 0 ? a->mxRow : -1);
 }
 

@@ -1,0 +1,10 @@
+# file root lo hi loopStart loopEnd  (SPS Kora: 010 Kora)
+z1.wav 41 0 44 0 0
+z2.wav 47 45 50 0 0
+z3.wav 53 51 56 0 0
+z4.wav 59 57 62 0 0
+z5.wav 65 63 68 0 0
+z6.wav 71 69 74 0 0
+z7.wav 77 75 80 0 0
+z8.wav 83 81 86 0 0
+z9.wav 89 87 127 0 0

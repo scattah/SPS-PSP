@@ -1,0 +1,10 @@
+# file root lo hi loopStart loopEnd  (SPS Tape Strings: 017 Tape Strings)
+z1.wav 43 0 46 1764 23814
+z2.wav 49 47 52 1764 23879
+z3.wav 55 53 58 1764 23814
+z4.wav 61 59 64 1764 23799
+z5.wav 67 65 70 1764 23814
+z6.wav 73 71 76 1764 23799
+z7.wav 79 77 82 1764 23814
+z8.wav 85 83 88 1764 23819
+z9.wav 91 89 127 1764 23814

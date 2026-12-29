@@ -1,0 +1,21 @@
+# SPS bank: Scattah Synths 3 (made by tools/sounds/make_banks.py, free to use and share)
+# folder|group|attack|decay|sustain|release|tone
+001 Dub Bass|Bass|0|127|124|30|127
+002 FM Bass|Bass|0|127|0|50|127
+003 Growl Bass|Bass|0|127|122|25|127
+004 Hard 808|Bass|0|127|0|70|127
+005 Hyper Saw|Lead|0|127|120|40|127
+006 Rage Lead|Lead|0|127|120|45|127
+007 Trance Lead|Lead|0|127|118|65|127
+008 Whistle Lead|Lead|4|127|124|40|127
+009 Phonk Cowbell|Mallet|0|127|0|60|127
+010 Plugg Bell|Mallet|0|127|0|105|127
+011 Night Pad|Pad|75|127|116|120|127
+012 Shimmer Pad|Pad|80|127|114|122|127
+013 Club EPiano|Piano|0|127|0|90|127
+014 Felt Piano|Piano|0|127|0|90|127
+015 Glow Pluck|Pluck|0|127|0|85|127
+016 Orchestra Hit|Strings|0|127|0|60|127
+017 Tape Strings|Strings|40|127|116|95|127
+018 Air Choir|Vocal|55|127|118|110|127
+019 Dark Choir|Vocal|60|127|118|110|127

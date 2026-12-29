@@ -1,0 +1,10 @@
+# file root lo hi loopStart loopEnd  (SPS Koto: 011 Koto)
+z1.wav 43 0 46 0 0
+z2.wav 49 47 52 0 0
+z3.wav 55 53 58 0 0
+z4.wav 61 59 64 0 0
+z5.wav 67 65 70 0 0
+z6.wav 73 71 76 0 0
+z7.wav 79 77 82 0 0
+z8.wav 85 83 88 0 0
+z9.wav 91 89 127 0 0

@@ -62,6 +62,7 @@ static int toolbar(App *a, In *in)
 
 int touch_handle(App *a, In *in)
 {
+    if (a->overlay == OV_VIS) { if (in->tDown) a->overlay = OV_NONE; return 1; }
     if (in->tsy < TB_H && (in->tDown || in->tHeld)) return toolbar(a, in);
     if (in->tsy >= GH - HINT_H) return 1;
     switch (a->overlay) {
