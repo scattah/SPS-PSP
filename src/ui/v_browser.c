@@ -5,6 +5,8 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include "pfl.h"
+#include "visual.h"
+#include "y2k.h"
 #include "app.h"
 #include "audio_ds.h"
 #include "instr.h"
@@ -368,13 +370,14 @@ void br_draw(App *a, Surf *s)
     if (a->brSel < 0) a->brSel = 0;
     a->brScroll = ui_keep_visible(a->brSel, a->brScroll, TR_ROWS, s_count);
     ui_window(s, WIN_X, WIN_Y, WIN_W, WIN_H, "Browser - All", "PSP/GAME/SPS");
-    gfx_fill(s, TR_X, IN_Y, TR_W + 2, IN_B - IN_Y + 1, C_WINBG2);
+    if (!g_glass || !vis_rug(a, s, TR_X, IN_Y, TR_W + 2, IN_B - IN_Y + 1, 70, 104)) gfx_fill(s, TR_X, IN_Y, TR_W + 2, IN_B - IN_Y + 1, C_WINBG2);
     for (int r = 0; r < TR_ROWS; r++) {
         int i = a->brScroll + r;
         if (i >= s_count) break;
         Node *n = &s_n[i];
         int y = TR_Y + r * TR_RH, cur = i == a->brSel;
-        if (cur) gfx_fill(s, TR_X + 1, y, TR_W - 7, TR_RH, HEXC(0x55626A));
+        if (cur && g_glass) gl_plate(s, TR_X + 1, y, TR_W - 7, TR_RH, 0xFF2D55, 110, 1);
+        else if (cur) gfx_fill(s, TR_X + 1, y, TR_W - 7, TR_RH, HEXC(0x55626A));
         int x = TR_X + 5 + n->depth * 12;
         if (n->kind == N_ROOT || n->kind == N_DIR || n->kind == N_BANK) {
             gfx_tri(s, x, y + (n->open ? 5 : 3), n->open ? 7 : 4, n->open ? 4 : 7, n->open ? 2 : 0, HEXC(0x9AA6AD));
@@ -384,7 +387,7 @@ void br_draw(App *a, Surf *s)
             : n->kind == N_BANK ? IC_FOLDER : n->kind == N_SONG ? IC_SONG : (n->kind == N_INST || n->kind == N_ROM) ? IC_PIANO : IC_SYNTH;
         ui_icon(s, x, y + 1, ic, n->kind == N_ROOT ? HEXC(0x8C979E) : C_FOLDER);
         audit_inside(x, y + 1, 12, 12, x - 2, y, 16, TR_RH, 1, "tree icon");
-        Col tc = cur ? HEXC(0xFFC27A) : n->kind == N_ROOT ? C_TEXT : HEXC(0xC5CED3);
+        Col tc = cur && g_glass ? y2k_c(0xFFFFFF) : cur ? HEXC(0xFFC27A) : n->kind == N_ROOT ? C_TEXT : HEXC(0xC5CED3);
         char lab[48];
         snprintf(lab, sizeof(lab), "%s", n->label);
         if (n->kind == N_WAV && strlen(lab) > 4) lab[strlen(lab) - 4] = 0;

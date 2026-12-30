@@ -132,7 +132,8 @@ void colour_draw(App *a, Surf *s)
     for (int i = 0; i < DSFL_COLOURS; i++) {
         int x = gx + (i % 4) * (CP_SW + CP_GAP), y = gy + (i / 4) * (CP_SH + 4);
         gfx_round(s, x, y, CP_SW, CP_SH, C_LINE);
-        gfx_grad(s, x + 1, y + 1, CP_SW - 2, CP_SH - 2, gfx_mix(PAT_COL(i), HEXC(0xFFFFFF), 3), PAT_COL(i));
+        if (g_glass) gl_plate(s, x + 1, y + 1, CP_SW - 2, CP_SH - 2, gl_vivid(i), 256, 0);
+        else gfx_grad(s, x + 1, y + 1, CP_SW - 2, CP_SH - 2, gfx_mix(PAT_COL(i), HEXC(0xFFFFFF), 3), PAT_COL(i));
         audit_border(x, y, CP_SW, CP_SH, 1, "colour swatch");
         if (s_sel == i + 1) ui_focus(s, x - 2, y - 2, CP_SW + 4, CP_SH + 4);
     }

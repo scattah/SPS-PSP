@@ -26,6 +26,7 @@ static uint8_t s_seen[DSFL_CHANNELS], s_glow[DSFL_CHANNELS];
 
 static int step_x(int i) { return ST_X0 + i * 9 + (i / 4) * 2; }
 
+static uint32_t ch_rgb(const Channel *c, int ch) { return gl_vivid(c->color ? c->color - 1 : ch); } /* (the Glass theme) */
 static Col type_col(int t)
 {
     switch (t) {
@@ -67,7 +68,7 @@ static void notes_preview(App *a, Surf *s, int ch, int y, int len, int base)
         if (xa < x0) xa = x0;
         if (xb > x1) xb = x1;
         int yy = y + RK_RH - 4 - (n->key - lo) * (RK_RH - 7) / span;
-        gfx_fill(s, xa, yy, xb - xa > 1 ? xb - xa - 1 : 1, 2, C_NOTE);
+        gfx_fill(s, xa, yy, xb - xa > 1 ? xb - xa - 1 : 1, 2, g_glass ? y2k_c(y2k_mix(ch_rgb(&p->ch[ch], ch), 0xFFFFFF, 60)) : C_NOTE);
     }
 }
 
@@ -116,7 +117,10 @@ void rack_draw(App *a, Surf *s)
         Col nb = type_col(c->type);
         if (c->type == CH_SAMPLER && skin_is_light()) nb = C_BTN;
         if (c->color) nb = gfx_mix(HEXC(0x4A555C), PAT_COL(c->color - 1), 11);
-        if (g_y2k) {
+        if (g_glass) {
+            uint32_t nc = y2k_mix(ch_rgb(c, ch), 0xFFFFFF, s_glow[ch] * 18);
+            gl_plate(s, NAME_X, y + 1, NAME_W, RK_RH - 2, nc, (ch == a->sel ? 170 : 40) + s_glow[ch] * 14, 1);
+        } else if (g_y2k) {
             uint32_t nc = c->color ? ui_final(PAT_COL(c->color - 1)) : 0x4A4552;
             uint32_t tp = y2k_mix(nc, 0x2A2630, c->color ? 140 : 0), bt = y2k_mix(tp, 0x0E0C10, 150);
             if (ch == a->sel) { tp = y2k_mix(tp, 0xFFFFFF, 40); bt = y2k_mix(bt, 0xFFFFFF, 20); }
@@ -130,7 +134,8 @@ void rack_draw(App *a, Surf *s)
         if (s_glow[ch] && !g_y2k) gfx_blend(s, NAME_X + 1, y + 2, NAME_W - 2, RK_RH - 4, HEXC(0xFFFFFF), s_glow[ch]);
         ui_text_box(s, F_SMALL, NAME_X + 5, y + 1, NAME_W - 9, RK_RH - 2, ui_fit(F_SMALL, c->name, NAME_W - 9), audible ? C_TEXT : HEXC(0x9AA6AD), AL_L);
         if (curName) ui_focus(s, NAME_X - 2, y - 1, NAME_W + 4, RK_RH + 2);
-        if (g_y2k) y2k_pad(s, SELBAR_X, y + 2, 5, RK_RH - 4, ch == a->sel ? 0xFF5C7A : 0x2E2A33, ch == a->sel ? 0xC0122F : 0x1A171D, 0x0A080B, 90);
+        if (g_glass) y2k_pad(s, SELBAR_X, y + 2, 5, RK_RH - 4, ch == a->sel ? y2k_mix(ch_rgb(c, ch), 0xFFFFFF, 60) : 0x2A2740, ch == a->sel ? ch_rgb(c, ch) : 0x151322, 0x0A0911, 60);
+        else if (g_y2k) y2k_pad(s, SELBAR_X, y + 2, 5, RK_RH - 4, ch == a->sel ? 0xFF5C7A : 0x2E2A33, ch == a->sel ? 0xC0122F : 0x1A171D, 0x0A080B, 90);
         else if (ch == a->sel) gfx_round(s, SELBAR_X, y + 2, 5, RK_RH - 4, C_SEL_GREEN);
         else gfx_round(s, SELBAR_X, y + 2, 5, RK_RH - 4, HEXC(0x2E3539));
 
@@ -157,10 +162,19 @@ void rack_draw(App *a, Surf *s)
                     t2 = y2k_scale(0xFF5C7A, k); b2 = y2k_scale(0xC0122F, k); e2 = 0x45060F; gl = 150;
                 } else if (grp) { t2 = 0x3E2C34; b2 = 0x241820; }
                 else { t2 = 0x34303A; b2 = 0x1C1A21; }
+                if (g_glass) {
+                    uint32_t v = ch_rgb(c, ch);
+                    if (sp->on) {
+                        int k = 150 + sp->vel * 106 / 127;
+                        t2 = y2k_scale(y2k_mix(v, 0xFFFFFF, 70), k), b2 = y2k_scale(y2k_mix(v, 0x141221, 50), k), e2 = y2k_mix(0x0C0A14, v, 150), gl = 130;
+                    } else if (grp) t2 = 0x35304E, b2 = 0x1F1C30, e2 = 0x0A0911;
+                    else t2 = 0x2A273C, b2 = 0x181624, e2 = 0x0A0911;
+                    if (st == head) t2 = y2k_mix(t2, 0xFFD24A, 170), b2 = y2k_mix(b2, 0xFF5A0C, 170), e2 = 0xFF9C1E;
+                } else
                 if (st == head) { t2 = y2k_mix(t2, 0xFFFFFF, 110); b2 = y2k_mix(b2, 0xFFB0BE, 90); }
                 y2k_pad(s, x, y + 1, ST_W, RK_RH - 2, t2, b2, e2, gl);
                 audit_border(x, y + 1, ST_W, RK_RH - 2, 1, "step");
-                if (sp->on) y2k_glow(s, x, y + 1, ST_W, RK_RH - 2, Y2K_RED, 3);
+                if (sp->on) y2k_glow(s, x, y + 1, ST_W, RK_RH - 2, g_glass ? ch_rgb(c, ch) : Y2K_RED, 3);
             } else {
             gfx_round(s, x, y + 1, ST_W, RK_RH - 2, C_LINE);
             audit_border(x, y + 1, ST_W, RK_RH - 2, 1, "step");
@@ -176,7 +190,11 @@ void rack_draw(App *a, Surf *s)
             ui_focus(s, step_x(a->rkCol) - 1, y, ST_W + 2, RK_RH);
     }
     int rows = p->numChannels + (p->numChannels < DSFL_CHANNELS), used = rows - a->rkScroll;
-    if (used < RK_ROWS && !a->overlay) vis_backdrop(a, s, WIN_X + 2, RK_Y + used * RK_RH + 2, 460 - WIN_X, IN_B - (RK_Y + used * RK_RH + 2));
+    if (used < RK_ROWS && !a->overlay && g_glass) {
+        int vy = RK_Y + used * RK_RH + 3, vh = IN_B - vy;
+        if (vh > 118) vy += vh - 118, vh = 118;
+        vis_glass(a, s, WIN_X + 2, vy, 460 - WIN_X, vh, NULL, 0, 0, 0);
+    } else if (used < RK_ROWS && !a->overlay) vis_backdrop(a, s, WIN_X + 2, RK_Y + used * RK_RH + 2, 460 - WIN_X, IN_B - (RK_Y + used * RK_RH + 2));
     ui_scroll(s, 466, RK_Y, RK_ROWS * RK_RH, a->rkScroll, RK_ROWS, rows);
 }
 

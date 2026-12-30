@@ -9,6 +9,17 @@
 
 extern int g_y2k;
 
+/* 1.3, the Glass theme: the Mac app's look. On top of the above: every pattern, track and channel has a neon colour of its
+   own on coloured glass, and the frames have a rim that runs through the whole spectrum. */
+extern int g_glass;
+uint32_t gl_vivid(int i);                       /* neighbours are far apart, so a list reads as a list */
+uint32_t gl_rainbow(int t256);                  /* the rim's colours, 0..256 along it */
+void gl_line(Surf *s, int x, int y, int w);     /* a rainbow line */
+void gl_rim(Surf *s, int x, int y, int w, int h, int k256); /* round a box, corners off; k: how bright */
+/* a plate of coloured glass: dark in the middle, its edge lit; `strip`: a bright bar down its left side */
+void gl_plate(Surf *s, int x, int y, int w, int h, uint32_t rgb, int lit256, int strip);
+void gl_panel(Surf *s, int x, int y, int w, int h, uint32_t top, uint32_t bot); /* a clear plate with a white rim */
+
 #define Y2K_RED 0xE8203F
 #define Y2K_HOT 0xFF4D6D
 

@@ -4,6 +4,10 @@
 #include "y2k.h"
 #include "app.h"
 #include "audio_ds.h"
+#include "skin.h"
+#include "storage.h"
+#include "visual.h"
+#include "flame.h"
 
 #define PK_X 3
 #define PK_W 80
@@ -15,8 +19,11 @@
 #define PL_RY IN_Y
 #define PL_Y (IN_Y + 11)
 #define PL_RH 20
-#define PL_TVIS 10
-#define PK_VIS 16
+/* the visuals run along the bottom of the Playlist (1.2): seven tracks above them, ten without */
+#define PL_VISH (g_glass ? IN_B - PL_Y - 6 * PL_RH - 1 : 59) /* (glass: taller, over six tracks) */
+static int vis_on(void) { return g_set.backdrop && !skin_is_light(); }
+#define PL_TVIS (vis_on() ? g_glass ? 6 : 7 : 10)
+#define PK_VIS (vis_on() ? g_glass ? 9 : 11 : 16)
 static const int k_plBw[3] = { 8, 16, 32 };
 static int s_bw = 16;
 #define PL_BW s_bw
@@ -72,7 +79,7 @@ static void preview_build(const Project *p, uint32_t frame)
     }
 }
 
-static void mini(Surf *s, const Project *p, int pat, int x, int y, int w, int h, int bars)
+static void mini(Surf *s, const Project *p, int pat, int x, int y, int w, int h, int bars, Col ink)
 {
     const Pattern *pt = &p->pat[pat];
     int len = pt->lenSteps ? pt->lenSteps : 16, total = bars * 16;
@@ -80,7 +87,6 @@ static void mini(Surf *s, const Project *p, int pat, int x, int y, int w, int h,
     for (int c = 0; c < p->numChannels && rows < 6; c++)
         if (p->notesIn[pat][c] > 0 || s_pv.hit[pat][c]) used[rows++] = c;
     if (!rows || w < 4) return;
-    Col ink = HEXC(0x1E2427);
     int notes = s_pv.count[pat], lo = s_pv.lo[pat], hi = s_pv.hi[pat];
     if (rows == 1 && notes && hi > lo) {
         int span = hi - lo;
@@ -127,6 +133,7 @@ static void track_name(const Project *p, int t, char *b, int n)
     snprintf(b, n, "%s", t2);
 }
 
+static uint32_t track_rgb(const Project *p, int t) { return gl_vivid(p->trackColor[t] ? p->trackColor[t] - 1 : t); }
 static Col clip_col(const Project *p, const Clip *c) { return (c->flags & CLIP_AUDIO) ? HEXC(0x4E7A8C) : PAT_COL(p->pat[c->pat].color); }
 
 static struct {
@@ -237,10 +244,43 @@ static int paste_clips(App *a, const Clip *src, int n, int bar, int track)
     return added;
 }
 
+/* the Glass theme's burning line: every note it has just reached, where the clip draws it, catches fire */
+static void burn_notes(App *a, int x)
+{
+    const Project *p = &a->proj;
+    static int lastBar = -1, lastStep = -1;
+    int step = a->tr.step % 16, bar = a->tr.bar;
+    if (bar == lastBar && step == lastStep) return;
+    if (bar < lastBar || bar > lastBar + 1) flame_clear(FLAME_LIST);
+    lastBar = bar, lastStep = step;
+    for (int i = 0; i < DSFL_MAX_CLIPS; i++) {
+        const Clip *c = &p->clips[i];
+        if (!c->used || (p->plMute >> c->track) & 1 || c->track < a->plTScroll || c->track >= a->plTScroll + PL_TVIS) continue;
+        int bars = engine_clip_bars(p, c);
+        if (bar < c->bar || bar >= c->bar + bars) continue;
+        int y = PL_Y + (c->track - a->plTScroll) * PL_RH, x0 = PL_GX + (c->bar - a->plScroll) * PL_BW, x1 = x0 + bars * PL_BW - 1;
+        if (x0 < PL_GX) x0 = PL_GX;
+        if (x1 > PL_GX + PL_GW - 1) x1 = PL_GX + PL_GW - 1;
+        if (c->flags & CLIP_AUDIO) {
+            if (step % 4 == 0) flame_touch(FLAME_LIST, x, y + 14, x0, y + 1, x1, y + PL_RH - 2, 150, a->frame);
+            continue;
+        }
+        const Pattern *pt = &p->pat[c->pat];
+        int len = pt->lenSteps ? pt->lenSteps : 16, st = ((bar - c->bar) * 16 + step) % len, used = 0, hits = 0, sum = 0;
+        for (int ch = 0; ch < p->numChannels && used < 6; ch++) {
+            if (!(p->notesIn[c->pat][ch] > 0 || s_pv.hit[c->pat][ch])) continue;
+            if (st < 64 && (s_pv.hit[c->pat][ch] >> st) & 1) hits++, sum += used;
+            used++;
+        }
+        if (hits) flame_touch(FLAME_LIST, x, y + 13 + (used > 1 ? (sum * (PL_RH - 17) + (PL_RH - 17) / 2 * hits) / (hits * used) : 1), x0, y + 1, x1, y + PL_RH - 2, 90 + hits * 45, a->frame);
+    }
+}
+
 void pl_draw(App *a, Surf *s)
 {
     Project *p = &a->proj;
     sync_zoom(a);
+    if (a->plTScroll > DSFL_PL_TRACKS - PL_TVIS) a->plTScroll = DSFL_PL_TRACKS - PL_TVIS;
     preview_build(p, (uint32_t)a->frame);
     char b[48], right[48];
     int nsel = pl_sel_count(a);
@@ -258,12 +298,17 @@ void pl_draw(App *a, Surf *s)
         }
     }
 
-    gfx_fill(s, PK_X, IN_Y, PK_W, IN_B - IN_Y + 1, C_WINBG2);
+    if (!g_glass || !vis_rug(a, s, PK_X, IN_Y, PK_W, IN_B - IN_Y + 1, 110, 110)) gfx_fill(s, PK_X, IN_Y, PK_W, IN_B - IN_Y + 1, C_WINBG2);
     int pk0 = a->plBrush - PK_VIS / 2;
     if (pk0 > DSFL_PATTERNS - PK_VIS) pk0 = DSFL_PATTERNS - PK_VIS;
     if (pk0 < 0) pk0 = 0;
     for (int r = 0; r < PK_VIS; r++) {
         int i = pk0 + r, y = IN_Y + 2 + r * PK_RH, cur = i == a->plBrush, empty = engine_pattern_empty(p, i);
+        if (g_glass) { /* every pattern on its own colour, as on the Mac */
+            gl_plate(s, PK_X + 1, y, PK_W - 9, PK_RH - 1, empty ? 0x4A4662 : gl_vivid(p->pat[i].color), cur ? 256 : empty ? 0 : 70, cur);
+            ui_text_box(s, F_SMALL, PK_X + 7, y, PK_W - 18, PK_RH - 1, ui_fit(F_SMALL, p->pat[i].name, PK_W - 18), y2k_c(cur ? 0xFFFFFF : empty ? 0x9A96B0 : 0xECE9F6), AL_L);
+            continue;
+        }
         if (cur) gfx_fill(s, PK_X + 1, y, PK_W - 8, PK_RH, HEXC(0x55626A));
         gfx_fill(s, PK_X + 4, y + 3, 6, 7, empty ? HEXC(0x4A555C) : PAT_COL(p->pat[i].color));
         ui_text_box(s, F_SMALL, PK_X + 13, y, PK_W - 22, PK_RH, ui_fit(F_SMALL, p->pat[i].name, PK_W - 22), cur ? C_TEXT : empty ? HEXC(0x7E8A92) : HEXC(0xC5CED3), AL_L);
@@ -291,7 +336,7 @@ void pl_draw(App *a, Surf *s)
 
     for (int t = a->plTScroll; t < a->plTScroll + PL_TVIS; t++) {
         int y = PL_Y + (t - a->plTScroll) * PL_RH, muted = (p->plMute >> t) & 1, cur = t == a->plTrack;
-        gfx_round(s, TH_X, y + 1, TH_W, PL_RH - 2, C_LINE);
+        if (!g_glass) gfx_round(s, TH_X, y + 1, TH_W, PL_RH - 2, C_LINE);
         audit_border(TH_X, y + 1, TH_W, PL_RH - 2, 1, "track header");
         audit_inside(TH_X + 4, y + PL_RH / 2 - 4, 9, 9, TH_X, y + 1, TH_W, PL_RH - 2, 1, "track led");
         Col ht = cur ? HEXC(0x5F6B72) : HEXC(0x535E65), hb = cur ? HEXC(0x515C63) : HEXC(0x475158);
@@ -299,10 +344,20 @@ void pl_draw(App *a, Surf *s)
             Col tc = PAT_COL(p->trackColor[t] - 1);
             ht = gfx_mix(ht, tc, cur ? 11 : 9), hb = gfx_mix(hb, tc, cur ? 9 : 7);
         }
-        gfx_grad(s, TH_X + 1, y + 2, TH_W - 2, PL_RH - 4, ht, hb);
+        if (g_glass) gl_plate(s, TH_X, y + 1, TH_W, PL_RH - 2, track_rgb(p, t), cur ? 220 : muted ? 0 : 60, 1);
+        else gfx_grad(s, TH_X + 1, y + 2, TH_W - 2, PL_RH - 4, ht, hb);
         track_name(p, t, b, sizeof(b));
         ui_led(s, TH_X + 8, y + PL_RH / 2, !muted, C_GREEN);
         ui_text_box(s, F_SMALL, TH_X + 15, y + 1, TH_W - 17, PL_RH - 2, ui_fit(F_SMALL, b, TH_W - 17), muted ? HEXC(0x8C979E) : C_TEXT, AL_L);
+        if (g_glass) {
+            for (int i = 0; i < PL_VIS; i++) {
+                int bar = a->plScroll + i;
+                y2k_grad(s, PL_GX + i * PL_BW, y, PL_BW, PL_RH - 1, (bar / 4) & 1 ? 0x13111D : 0x181624, (bar / 4) & 1 ? 0x13111D : 0x181624);
+                y2k_grad(s, PL_GX + i * PL_BW, y, 1, PL_RH - 1, bar % 4 ? 0x242134 : 0x3A3652, bar % 4 ? 0x242134 : 0x3A3652);
+            }
+            y2k_grad(s, PL_GX, y + PL_RH - 1, PL_GW, 1, 0x0A0911, 0x0A0911);
+            continue;
+        }
         for (int i = 0; i < PL_VIS; i++) {
             int bar = a->plScroll + i;
             gfx_fill(s, PL_GX + i * PL_BW, y, PL_BW, PL_RH, (bar / 4) & 1 ? HEXC(0x353F46) : HEXC(0x3A454C));
@@ -322,7 +377,14 @@ void pl_draw(App *a, Surf *s)
         Col col = clip_col(p, c);
         if (c->flags & CLIP_SEL) col = gfx_mix(col, HEXC(0xF7A445), 9);
         Col tcol = HEXC(0x14191B);
-        if (g_y2k) {
+        if (g_glass) {
+            uint32_t fcol = audio ? 0x19C8FF : ui_final(clip_col(p, c));
+            int sel = (c->flags & CLIP_SEL) != 0, w = cx1 - cx0;
+            if (sel) y2k_glow(s, cx0, y + 1, w, PL_RH - 2, 0xFFFFFF, 6);
+            y2k_pad(s, cx0, y + 1, w, PL_RH - 2, y2k_mix(0x0C0A14, fcol, 104), y2k_mix(0x0C0A14, fcol, 72), y2k_mix(0x0C0A14, fcol, 205), 0);
+            y2k_pad(s, cx0, y + 1, w, 11, y2k_mix(fcol, 0xFFFFFF, 40), y2k_mix(0x141221, fcol, 170), y2k_mix(0x0C0A14, fcol, 205), 90);
+            tcol = y2k_c(0xFFFFFF), col = clip_col(p, c);
+        } else if (g_y2k) {
             uint32_t fcol = ui_final(col);
             if (c->flags & CLIP_SEL) y2k_glow(s, cx0, y + 1, cx1 - cx0, PL_RH - 2, Y2K_HOT, 8);
             y2k_pad(s, cx0, y + 1, cx1 - cx0, PL_RH - 2, y2k_mix(fcol, 0x0C0A0E, 170), y2k_mix(fcol, 0x0C0A0E, 215), y2k_mix(fcol, 0x000000, 120), 0);
@@ -337,8 +399,8 @@ void pl_draw(App *a, Surf *s)
         if (cx1 - cx0 > 16) ui_text_box(s, F_SMALL, cx0 + 3, y + 2, cx1 - cx0 - 6, 10, ui_fit(F_SMALL, nm, cx1 - cx0 - 6), tcol, AL_L);
         if (audio) {
             const int8_t *w = audio_wave(c->pat);
-            if (w) ui_wave16(s, cx0 + 1, y + 12, cx1 - cx0 - 2, PL_RH - 15, w, HEXC(0x1E3440));
-        } else if (x0 >= PL_GX && x1 <= PL_GX + PL_GW) mini(s, p, c->pat, x0 + 2, y + 13, x1 - x0 - 4, PL_RH - 17, bars);
+            if (w) ui_wave16(s, cx0 + 1, y + 12, cx1 - cx0 - 2, PL_RH - 15, w, g_glass ? y2k_c(0x9BE6FF) : HEXC(0x1E3440));
+        } else if (x0 >= PL_GX && x1 <= PL_GX + PL_GW) mini(s, p, c->pat, x0 + 2, y + 13, x1 - x0 - 4, PL_RH - 17, bars, g_glass ? y2k_c(y2k_mix(ui_final(col), 0xFFFFFF, 190)) : HEXC(0x1E2427));
     }
 
     for (int i = 0; i < DSFL_AUTOS; i++) {
@@ -350,18 +412,24 @@ void pl_draw(App *a, Surf *s)
         int cx0 = x0 < PL_GX ? PL_GX : x0, cx1 = x1 > PL_GX + PL_GW ? PL_GX + PL_GW : x1;
         int y = PL_Y + (c->track - a->plTScroll) * PL_RH;
         Col col = p->trackColor[c->track] ? PAT_COL(p->trackColor[c->track] - 1) : HEXC(0x6E9C7E);
+        if (g_glass) {
+            uint32_t f = track_rgb(p, c->track);
+            y2k_pad(s, cx0, y + 1, cx1 - cx0, PL_RH - 2, y2k_mix(0x0C0A14, f, 100), y2k_mix(0x0C0A14, f, 60), y2k_mix(0x0C0A14, f, 205), 0);
+            col = y2k_c(f);
+        } else {
         gfx_round(s, cx0, y + 1, cx1 - cx0, PL_RH - 2, gfx_mix(col, HEXC(0x000000), 6));
         gfx_fill(s, cx0 + 1, y + 2, cx1 - cx0 - 2, 10, col);
         gfx_fill(s, cx0 + 1, y + 12, cx1 - cx0 - 2, PL_RH - 15, gfx_mix(col, HEXC(0x000000), 9));
+        }
         char nm[48];
         engine_auto_name(p, c, nm, sizeof(nm));
-        if (cx1 - cx0 > 16) ui_text_box(s, F_SMALL, cx0 + 3, y + 2, cx1 - cx0 - 6, 10, ui_fit(F_SMALL, nm, cx1 - cx0 - 6), HEXC(0x14191B), AL_L);
+        if (cx1 - cx0 > 16) ui_text_box(s, F_SMALL, cx0 + 3, y + 2, cx1 - cx0 - 6, 10, ui_fit(F_SMALL, nm, cx1 - cx0 - 6), g_glass ? y2k_c(0xFFFFFF) : HEXC(0x14191B), AL_L);
         int top = y + 13, h = PL_RH - 17, prev = -1;
         for (int x = cx0 + 1; x < cx1 - 1; x++) {
             int yy = top + h - 1 - engine_auto_y(c, (x - x0) * 255 / (x1 - x0 - 1)) * (h - 1) / 255;
             if (prev >= 0) {
                 int a0 = prev < yy ? prev : yy, a1 = prev < yy ? yy : prev;
-                gfx_vline(s, x, a0, a1 - a0 + 1, gfx_mix(col, HEXC(0xFFFFFF), 12));
+                gfx_vline(s, x, a0, a1 - a0 + 1, g_glass ? y2k_c(0xFFFFFF) : gfx_mix(col, HEXC(0xFFFFFF), 12));
             }
             prev = yy;
         }
@@ -391,14 +459,25 @@ void pl_draw(App *a, Surf *s)
         if (x < PL_GX) x = PL_GX;
         if (r > PL_GX + PL_GW) r = PL_GX + PL_GW;
         w = r - x;
-        if (ci < 0 && ai < 0) gfx_blend(s, x + 1, y + 1, w - 1, PL_RH - 2, PAT_COL(p->pat[a->plBrush].color), 5);
+        if (ci < 0 && ai < 0 && g_glass) y2k_pad(s, x + 1, y + 1, w - 1, PL_RH - 2, y2k_mix(0x181624, gl_vivid(p->pat[a->plBrush].color), 90), y2k_mix(0x181624, gl_vivid(p->pat[a->plBrush].color), 50), y2k_mix(0x181624, gl_vivid(p->pat[a->plBrush].color), 150), 0);
+        else if (ci < 0 && ai < 0) gfx_blend(s, x + 1, y + 1, w - 1, PL_RH - 2, PAT_COL(p->pat[a->plBrush].color), 5);
         ui_focus(s, x - 1, y, w + 2, PL_RH);
     }
     if (a->tr.playing && p->songMode) {
         int x = PL_GX + (a->tr.bar - a->plScroll) * PL_BW + (a->tr.step % 16) * PL_BW / 16;
-        if (x >= PL_GX && x < PL_GX + PL_GW) gfx_vline(s, x, PL_RY, PL_Y + PL_TVIS * PL_RH - PL_RY, HEXC(0x9BE070));
+        if (g_glass && x >= PL_GX && x < PL_GX + PL_GW) {
+            burn_notes(a, x);
+            flame_draw(s, FLAME_LIST, x, PL_Y - 1, PL_Y + PL_TVIS * PL_RH - 1, PL_GX - 6, PL_GX + PL_GW, a->frame);
+            gfx_tri(s, x - 3, PL_RY + 4, 7, 5, 2, y2k_c(0xFF9C1E));
+        } else if (x >= PL_GX && x < PL_GX + PL_GW) gfx_vline(s, x, PL_RY, PL_Y + PL_TVIS * PL_RH - PL_RY, HEXC(0x9BE070));
     }
     ui_scroll(s, PL_GX + PL_GW + 3, PL_Y, PL_TVIS * PL_RH, a->plTScroll, PL_TVIS, DSFL_PL_TRACKS);
+    if (vis_on() && g_glass) { /* the tracks go on under the glass */
+        uint32_t under[5];
+        int n = 0;
+        for (int t = a->plTScroll + PL_TVIS; t < DSFL_PL_TRACKS && n < 4; t++) under[n++] = track_rgb(p, t);
+        vis_glass(a, s, PK_X, IN_B - PL_VISH, WIN_X + WIN_W - 2 - PK_X, PL_VISH, under, n, TH_X - PK_X, TH_W);
+    } else if (vis_on()) vis_backdrop(a, s, PK_X, IN_B - PL_VISH, WIN_X + WIN_W - 2 - PK_X, PL_VISH);
 }
 
 static void follow_track(App *a)

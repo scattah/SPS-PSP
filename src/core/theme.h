@@ -2,6 +2,7 @@
 #define DSFL_THEME_H
 
 #include "gfx.h"
+#include "y2k.h"
 
 #define C_DESK HEXC(0x1E2427)
 #define C_WIN HEXC(0x343D43)
@@ -50,6 +51,7 @@
 
 static const uint32_t k_patHex[16] = { 0x6C7FC4, 0x5FA6C7, 0x58B39A, 0x7CB65C, 0xB9B556, 0xC9935A, 0xC66E5E, 0xBE6290, 0x9A6CC2, 0x6F8F9E,
     0x8EA16A, 0xB48A6B, 0x7D7FA8, 0x5E9C8C, 0xA87A9E, 0x8C8C8C };
-#define PAT_COL(i) HEXC(k_patHex[(i) & 15])
+/* (the Glass theme has its own sixteen, as they are: raw) */
+#define PAT_COL(i) (g_glass ? (Col)(HEXC(gl_vivid(i)) & 0x7FFF) : HEXC(k_patHex[(i) & 15]))
 
 #endif

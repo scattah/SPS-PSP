@@ -1,0 +1,18 @@
+# The heatwave: under the rack and full screen.
+wait 20
+tap sq
+wait 70
+shot 01_rack
+tap select
+tap up
+tap up
+tap up
+wait 3
+tap x
+wait 40
+shot 02_full
+wait 240
+shot 03_full
+tap o
+wait 5
+view playlist

@@ -219,14 +219,20 @@ void mix_draw(App *a, Surf *s)
         int t = slot_track(sl);
         MixTrack *m = &p->mix[t];
         int x = MS_X + sl * MS_W, sel = t == a->mxSel, cx = x + MS_W / 2;
+        uint32_t mv = t ? gl_vivid(t - 1) : 0xE8E4F8;
+        if (g_glass) {
+            y2k_grad(s, x, IN_Y + 1, MS_W - 2, IN_B - IN_Y - 1, y2k_mix(0x1D1A2D, mv, sel ? 96 : 40), y2k_mix(0x100E19, mv, sel ? 40 : 14));
+            if (sel) gl_rim(s, x, IN_Y + 1, MS_W - 2, IN_B - IN_Y - 1, 210);
+        } else
         gfx_fill(s, x, IN_Y + 1, MS_W - 2, IN_B - IN_Y - 1, sel ? HEXC(0x4D585F) : HEXC(0x3F494F));
         gfx_vline(s, x + MS_W - 2, IN_Y + 1, IN_B - IN_Y - 1, C_LINE);
-        if (sel) gfx_hline(s, x, IN_Y + 1, MS_W - 2, C_ACCENT);
+        if (sel && !g_glass) gfx_hline(s, x, IN_Y + 1, MS_W - 2, C_ACCENT);
         if (t) snprintf(b, sizeof(b), "%d", t);
         else snprintf(b, sizeof(b), "M");
-        gfx_fill(s, x + 4, IN_Y + 4, MS_W - 10, 11, C_LCD);
+        if (g_glass) gl_plate(s, x + 4, IN_Y + 4, MS_W - 10, 11, mv, sel ? 256 : 120, 0);
+        else gfx_fill(s, x + 4, IN_Y + 4, MS_W - 10, 11, C_LCD);
         audit_inside(x + 4, IN_Y + 4, MS_W - 10, 11, x, IN_Y + 1, MS_W - 2, 16, 3, "strip number");
-        ui_text_box(s, F_SMALL, x + 4, IN_Y + 4, MS_W - 10, 11, b, t ? C_LCD_TXT : C_ACCENT, AL_C);
+        ui_text_box(s, F_SMALL, x + 4, IN_Y + 4, MS_W - 10, 11, b, g_glass ? y2k_c(0xFFFFFF) : t ? C_LCD_TXT : C_ACCENT, AL_C);
         strip_name(a, t, nm);
         ui_text_box(s, F_SMALL, x + 1, IN_Y + 17, MS_W - 4, 12, nm, C_TEXT, AL_C);
         if (t) ui_mknob(s, cx - 1, IN_Y + 37, 6, m->pan, -64, 63, 1, sel && a->mxRow == -1);

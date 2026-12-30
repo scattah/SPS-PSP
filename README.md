@@ -66,10 +66,10 @@ Resonator, Rotary, Vinyl, Radio, Wavefolder, Sub Boost and Punch. The CHAIN knob
 one of 16 ready-made chains. Every insert also has a 3-band EQ, delay and reverb sends and sidechain
 ducking. **Chop Shop** adds half-speed, stutter and volume gating on the master or on up to 4 inserts.
 
-**Visualizer** - SELECT > Visualizer: seven full-screen scenes that move with your beat. △ puts one under the
+**Visualizer** - SELECT > Visualizer: eight full-screen scenes that move with your beat, the heatwave first. △ puts one under the
 Channel rack.
 
-**Themes** - Scattah, Ice, Toxic, Gold, Violet, Chrome, Slate, Dark, Candy, Game Boy and your own.
+**Themes** - Glass, Scattah, Ice, Toxic, Gold, Violet, Chrome, Slate, Dark, Candy, Game Boy and your own.
 
 **Mastering** - on the master strip press ✕ for **Master it**: Tone EQ, a glue compressor and a
 limiter into a -0.3 dB ceiling, in one press (✕ again takes it off). Every knob stays yours to tweak.

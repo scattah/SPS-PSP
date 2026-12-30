@@ -1,4 +1,5 @@
 #include "engine.h"
+#include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 
@@ -669,6 +670,7 @@ const char *engine_arp_mode_name(int m)
     return n[m < 0 ? 0 : m >= ARP_MODES ? ARP_MODES - 1 : m];
 }
 
+int g_cloneOwnColour; /* the Glass theme: a copy gets a colour of its own, so the song reads as a song */
 int engine_pattern_clone(Project *p, int src)
 {
     if (src < 0 || src >= DSFL_PATTERNS) return -1;
@@ -682,8 +684,15 @@ int engine_pattern_clone(Project *p, int src)
         }
     if (dst < 0) return -1;
     char nm[DSFL_LONG_NAME];
-    snprintf(nm, sizeof(nm), "%.*s 2", DSFL_LONG_NAME - 3, p->pat[src].name);
+    /* "Beat" makes "Beat 2", and "Beat 2" makes "Beat 3" */
+    int len = (int)strlen(p->pat[src].name), cut = len;
+    while (cut > 0 && p->pat[src].name[cut - 1] >= '0' && p->pat[src].name[cut - 1] <= '9') cut--;
+    int num = cut > 1 && cut < len && len - cut < 4 && p->pat[src].name[cut - 1] == ' ' ? atoi(p->pat[src].name + cut) + 1 : 2;
+    if (num > 2) snprintf(nm, sizeof(nm), "%.*s%d", cut, p->pat[src].name, num);
+    else snprintf(nm, sizeof(nm), "%.*s 2", DSFL_LONG_NAME - 3, p->pat[src].name);
+    uint8_t mine = p->pat[dst].color;
     p->pat[dst] = p->pat[src];
+    if (g_cloneOwnColour) p->pat[dst].color = mine;
     memcpy(p->pat[dst].name, nm, sizeof(nm));
     int n = p->noteCount;
     for (int i = 0; i < n; i++)

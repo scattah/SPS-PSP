@@ -2,6 +2,7 @@
 #include <string.h>
 #include "skin.h"
 #include "y2k.h"
+#include "engine.h"
 
 const char *const k_roleName[ROLE_COUNT] = { "Back", "Panel", "Text", "Accent", "Steps", "Meters" };
 
@@ -52,6 +53,7 @@ static const uint32_t k_roles[SKIN_COUNT][ROLE_COUNT] = {
     { 0x211D18, 0x463E32, 0xF6F0E4, 0xF0B020, 0x604A1C, 0x4DD6A0 },
     { 0x1E1A24, 0x40374C, 0xF0EAF6, 0xA84CFF, 0x4A2C6E, 0x4DD6A0 },
     { 0x1C1C1E, 0x3E3E42, 0xF0F0F2, 0xE8E8EE, 0x5A5A62, 0x9AD0C0 },
+    { 0x15131F, 0x322E48, 0xF4F2FC, 0xFF2D55, 0x8468FF, 0x36E39A }, /* 1.3: the Mac app's look, liquid glass on midnight blue */
 };
 
 static uint32_t s_mine[ROLE_COUNT];
@@ -175,7 +177,8 @@ void skin_set(int id)
 {
     s_id = id < 0 || id >= SKIN_COUNT ? SKIN_CLASSIC : id;
     g_y2k = s_id >= SKIN_SCATTAH;
-    static const short hue[] = { -1, 196, 100, 42, 272, -2 };
+    g_glass = s_id == SKIN_GLASS, g_cloneOwnColour = g_glass;
+    static const short hue[] = { -1, 196, 100, 42, 272, -2, -1 };
     y2k_set_hue(g_y2k ? hue[s_id - SKIN_SCATTAH] : -1);
     gfx_set_crisp(0);
     gfx_set_text_map(NULL);

@@ -508,7 +508,12 @@ void ui_window(Surf *s, int x, int y, int w, int h, const char *title, const cha
 {
     gfx_fill(s, x, y, w, h, C_WINBG);
     gfx_rect(s, x, y, w, h, C_LINE);
-    if (g_y2k) {
+    if (g_glass) {
+        y2k_grad(s, x + 1, y + 1, w - 2, TITLE_H / 2, 0x2C2842, 0x1F1C30);
+        y2k_grad(s, x + 1, y + 1 + TITLE_H / 2, w - 2, TITLE_H - TITLE_H / 2, 0x191628, 0x1D1A2D);
+        y2k_grad(s, x + 1, y + TITLE_H, w - 2, 1, 0x0A0812, 0x0A0812);
+        gl_rim(s, x, y, w, h, 230);
+    } else if (g_y2k) {
         y2k_bar(s, x + 1, y + 1, w - 2, TITLE_H, 1);
         y2k_glow(s, x + 1, y + TITLE_H, w - 2, 1, Y2K_RED, 3);
     } else {
@@ -545,7 +550,8 @@ void ui_btn(Surf *s, int x, int y, int w, int h, const char *label, int on, int 
 {
     if (g_y2k) {
         if (on) y2k_glow(s, x, y, w, h, Y2K_RED, 6);
-        y2k_pad(s, x, y, w, h, on ? 0xFF5A78 : 0x4E4956, on ? 0xB8102C : 0x24212A, on ? 0x3A0610 : 0x0E0C10, on ? 120 : 70);
+        if (g_glass) y2k_pad(s, x, y, w, h, on ? 0xFF5F7E : 0x3E3A58, on ? 0xD01440 : 0x1E1B2E, on ? 0xFF9AB0 : 0x5E5880, on ? 110 : 60);
+        else y2k_pad(s, x, y, w, h, on ? 0xFF5A78 : 0x4E4956, on ? 0xB8102C : 0x24212A, on ? 0x3A0610 : 0x0E0C10, on ? 120 : 70);
         audit_border(x, y, w, h, 1, "button");
         ui_text_box(s, F_SMALL, x + 2, y, w - 4, h, label, on ? y2k_c(0xFFFFFF) : C_TEXT, AL_C);
         if (focus) ui_focus(s, x - 2, y - 2, w + 4, h + 4);
@@ -585,8 +591,8 @@ void ui_mknob(Surf *s, int cx, int cy, int r, int v, int mn, int mx, int bip, in
 void ui_lcd(Surf *s, int x, int y, int w, int h, const char *t, Col c)
 {
     if (g_y2k) {
-        y2k_grad(s, x, y, w, h - 1, 0x050406, 0x161118);
-        y2k_grad(s, x, y + h - 1, w, 1, 0x7A1426, 0x7A1426);
+        y2k_grad(s, x, y, w, h - 1, g_glass ? 0x07060D : 0x050406, g_glass ? 0x12101C : 0x161118);
+        y2k_grad(s, x, y + h - 1, w, 1, g_glass ? 0x3C3658 : 0x7A1426, g_glass ? 0x3C3658 : 0x7A1426);
     } else {
     gfx_fill(s, x, y, w, h, C_LCD);
     gfx_hline(s, x, y + h - 1, w, HEXC(0x4E585F));
@@ -629,6 +635,7 @@ void ui_scroll(Surf *s, int x, int y, int h, int first, int vis, int total)
     int th = h * vis / total;
     if (th < 10) th = 10;
     int ty = y + (h - th) * first / (total - vis);
+    if (g_glass) { y2k_pad(s, x, ty, 5, th, 0x8A84A8, 0x4A4568, 0x1A1728, 60); return; }
     if (g_y2k) { y2k_pad(s, x, ty, 5, th, 0xFF5A78, 0xB8102C, 0x3A0610, 80); return; }
     gfx_round(s, x, ty, 5, th, C_BTN_HI);
 }

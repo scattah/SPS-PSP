@@ -62,6 +62,7 @@ void audio_preview_stop(void);
 int audio_draw_update(int ch);
 void audio_scope_enable(int on);
 void audio_scope(int16_t *out, int n);
+void audio_scope_side(int16_t *out, int n);
 const int8_t *audio_preview_wave(void);
 uint32_t audio_preview_frames(void);
 uint32_t audio_preview_rate(void);

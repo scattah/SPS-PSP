@@ -78,8 +78,8 @@ static uint32_t s_used, s_budget, s_perSampleMax;
 static volatile uint32_t s_cpuAcc, s_cpuBudget;
 static int s_cpuSmooth;
 
-#define SCOPE_N 512
-static int16_t s_scope[SCOPE_N];
+#define SCOPE_N 1024
+static int16_t s_scope[SCOPE_N], s_side[SCOPE_N]; /* left + right and left - right, halved */
 static volatile uint32_t s_scopeW;
 static int s_scopeOn;
 void audio_scope_enable(int on) { s_scopeOn = on; }
@@ -87,6 +87,12 @@ void audio_scope(int16_t *out, int n)
 {
     uint32_t w = s_scopeW;
     for (int i = 0; i < n; i++) out[i] = s_scope[(w - n + i) & (SCOPE_N - 1)];
+}
+
+void audio_scope_side(int16_t *out, int n)
+{
+    uint32_t w = s_scopeW;
+    for (int i = 0; i < n; i++) out[i] = s_side[(w - n + i) & (SCOPE_N - 1)];
 }
 
 static mm_word stream_cb(mm_word length, mm_addr dest, mm_stream_formats format)
@@ -97,7 +103,10 @@ static mm_word stream_cb(mm_word length, mm_addr dest, mm_stream_formats format)
     if (s_scopeOn && s_tr->playing) {
         const int16_t *d = (const int16_t *)dest;
         uint32_t n = length > SCOPE_N ? SCOPE_N : length, w = s_scopeW;
-        for (uint32_t i = length - n; i < length; i++, w++) s_scope[w & (SCOPE_N - 1)] = (int16_t)((d[2 * i] + d[2 * i + 1]) >> 1);
+        for (uint32_t i = length - n; i < length; i++, w++) {
+            s_scope[w & (SCOPE_N - 1)] = (int16_t)((d[2 * i] + d[2 * i + 1]) >> 1);
+            s_side[w & (SCOPE_N - 1)] = (int16_t)((d[2 * i] - d[2 * i + 1]) >> 1);
+        }
         s_scopeW = w;
     }
     u16 dt = (u16)(timerTick(CPU_TIMER) - t0);

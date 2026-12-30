@@ -28,6 +28,10 @@ static const int k_viewIcon[SC_COUNT] = { IC_BROWSER, IC_RACK, IC_ROLL, IC_PLAYL
 static void tb_button(Surf *s, int x, int w, int on)
 {
     audit_border(x, 3, w, 16, 1, "toolbar button");
+    if (g_glass) {
+        y2k_pad(s, x, 3, w, 16, on ? 0x74263F : 0x2A2740, on ? 0x4A1229 : 0x151322, on ? 0xFF2D55 : 0x37334F, 50);
+        return;
+    }
     if (g_y2k) {
         if (on) y2k_glow(s, x, 3, w, 16, Y2K_RED, 5);
         y2k_pad(s, x, 3, w, 16, on ? 0x5A3440 : 0x46414E, on ? 0x2A0C16 : 0x1C1A21, on ? 0xE8203F : 0x0C0A0E, 80);
@@ -116,7 +120,14 @@ static void draw_toolbar(App *a, Surf *s)
 {
     Project *p = &a->proj;
     char b[32];
-    if (g_y2k) {
+    if (g_glass) { /* the rug moving behind the glass, black where the disc is; each group in its own rainbow rim */
+        if (!vis_rug(a, s, 0, 0, GW, TB_H - 1, 0, 230)) y2k_grad(s, 0, 0, GW, TB_H - 1, 0x1D1A2D, 0x0C0A14);
+        static const short g[][2] = { { TB_PAT_X - 2, 78 }, { TB_PLAY_X - 2, 50 }, { TB_BPM_X - 1, 98 }, { TB_PATSEL_X - 1, 78 }, { TB_VIEW_X - 2, 108 }, { TB_BAT_X - 2, 45 } };
+        for (int i = 0; i < 6; i++) {
+            gl_rim(s, g[i][0], 1, g[i][1] > GW - g[i][0] ? GW - g[i][0] : g[i][1], 20, 200);
+        }
+        gl_line(s, 0, TB_H - 1, GW);
+    } else if (g_y2k) {
         y2k_bar(s, 0, 0, GW, TB_H, 1);
         y2k_glow(s, 0, TB_H - 1, GW, 1, Y2K_RED, 4);
     } else {

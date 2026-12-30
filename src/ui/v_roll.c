@@ -2,6 +2,7 @@
 #include <string.h>
 #include "pfl.h"
 #include "y2k.h"
+#include "flame.h"
 #include "skin.h"
 #include "app.h"
 #include "audio_ds.h"
@@ -295,13 +296,20 @@ void roll_draw(App *a, Surf *s)
         int sl = (n->flags & NOTE_SEL) != 0;
         Col fc = i == under ? HEXC(0xF2827A) : sl ? HEXC(0xF7B55E) : HEXC(0x93D66B);
         Col dk = i == under ? HEXC(0x8E3C36) : sl ? HEXC(0x8A5A1E) : HEXC(0x4B7A33);
-        if (g_y2k) fc = y2k_c(i == under ? 0xFFFFFF : sl ? 0xFFC2CE : 0xFF4D6D);
+        uint32_t nv = gl_vivid(c->color ? c->color - 1 : a->sel);
+        if (g_glass) fc = y2k_c(i == under ? 0xFFFFFF : sl ? y2k_mix(nv, 0xFFFFFF, 150) : nv);
+        else if (g_y2k) fc = y2k_c(i == under ? 0xFFFFFF : sl ? 0xFFC2CE : 0xFF4D6D);
         int vh = (VEL_H - 8) * n->vel / 127;
         gfx_vline(s, x0 + 1, VEL_Y + VEL_H - 1 - vh, vh, fc);
         gfx_disc(s, x0 + 1, VEL_Y + VEL_H - 1 - vh, 2, fc);
         if (n->key < a->prLowKey || n->key >= a->prLowKey + PR_ROWS) continue;
         int y = ky(a, n->key);
-        if (g_y2k) {
+        if (g_glass) {
+            int k = 150 + n->vel * 106 / 127;
+            uint32_t v = i == under ? 0xFFFFFF : sl ? y2k_mix(nv, 0xFFFFFF, 130) : nv;
+            y2k_glow(s, x0, y, x1 - x0, PR_KH - 1, nv, 4);
+            y2k_pad(s, x0, y, x1 - x0, PR_KH - 1, y2k_scale(y2k_mix(v, 0xFFFFFF, 60), k), y2k_scale(y2k_mix(v, 0x141221, 60), k), y2k_mix(0x0C0A14, v, 130), 130);
+        } else if (g_y2k) {
             int k = 170 + n->vel * 86 / 127;
             uint32_t t = i == under ? 0xFFFFFF : sl ? 0xFFC2CE : y2k_scale(0xFF5C7A, k), b = i == under ? 0xFF8FA4 : sl ? 0xFF4D6D : y2k_scale(0xB8102C, k);
             y2k_glow(s, x0, y, x1 - x0, PR_KH - 1, Y2K_RED, 4);
@@ -330,8 +338,22 @@ void roll_draw(App *a, Surf *s)
     if (a->tr.playing && !p->songMode) {
         int tk = (int)(a->tr.tick % (uint32_t)pt);
         if (tk >= a->prScroll && tk < a->prScroll + vt) {
+            if (g_glass) {
+                static int last = -1;
+                if (tk < last || tk > last + DSFL_TICKS_PER_STEP * 4) flame_clear(FLAME_ROLL), last = tk - 1;
+                for (int i = 0; i < p->noteCount; i++) {
+                    const Note *n = &p->notes[i];
+                    if (n->pat != p->curPat || n->ch != a->sel || n->start <= last || n->start > tk || n->key < a->prLowKey || n->key >= a->prLowKey + PR_ROWS) continue;
+                    int y = ky(a, n->key), x0 = tx(a, n->start), x1 = tx(a, n->start + n->len) - 1;
+                    flame_touch(FLAME_ROLL, x0 + 1, y + PR_KH / 2, x0, y, x1, y + PR_KH - 2, 100 + n->vel, a->frame);
+                }
+                last = tk;
+                flame_draw(s, FLAME_ROLL, tx(a, tk), PR_GY, PR_GY + PR_ROWS * PR_KH - 1, PR_GX, PR_GX + PR_GW - 1, a->frame);
+                gfx_tri(s, tx(a, tk) - 3, PR_RY + 4, 7, 5, 2, y2k_c(0xFF9C1E));
+            } else {
             gfx_vline(s, tx(a, tk), PR_GY, PR_ROWS * PR_KH, HEXC(0x9BE070));
             gfx_tri(s, tx(a, tk) - 3, PR_RY + 4, 7, 5, 2, HEXC(0x9BE070));
+            }
         }
     }
     if (under >= 0) {

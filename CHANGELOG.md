@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.0
+
+- **The Glass theme:** the look of Scattah Studio for Mac on the PSP. Midnight glass, rainbow edges, the rug moving behind the
+  toolbar, and a neon colour for every channel, pattern and track. SPS starts on it; the crimson Scattah look and the others are
+  still under Settings > Theme.
+- **The flame playhead:** two strands of fire twisted like DNA over the Playlist and the Piano roll. A note it touches catches fire.
+- **The visuals:** see-through glass with the tracks glowing behind it, the cracked disc turning to the beat with its colours
+  moving, red tips on the levels, and the heat from bass on the left to treble on the right.
+- **Fixed:** cloning "Beat 2" makes "Beat 3", not "Beat 2 2".
+- Buttons, bars and frames take less work to draw.
+
+## 1.2.0
+
+- **The heatwave:** what you hear as a thermal camera sees it, blue melting into orange, yellow and red, with a purple and cyan
+  ring scope, green and yellow levels, the loudness and a green wave. It moves under the Channel rack from the start; the full
+  screen is SELECT > Visualizer. △ there turns the one under the rack on or off, L and R pick another scene.
+
 ## 1.1.0
 
 - **15 new plug-ins (28 in all):** Reverb, Tape Echo, Reverse, Pump, Step Gate, Noise Gate, Auto Wah, Ring Mod, Resonator,

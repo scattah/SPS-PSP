@@ -5,9 +5,9 @@
 #include "skin.h"
 
 static const char *const k_name[SKIN_COUNT] = { "Slate", "Dark", "Game Boy", "Candy", "My Theme", "Scattah",
-    "Ice", "Toxic", "Gold", "Violet", "Chrome" };
+    "Ice", "Toxic", "Gold", "Violet", "Chrome", "Glass" };
 static const char *const k_roleLabel[ROLE_COUNT] = { "Background", "Panels", "Text", "Accent", "Steps", "Meters" };
-static const int k_order[SKIN_COUNT] = { SKIN_SCATTAH, SKIN_ICE, SKIN_TOXIC, SKIN_GOLD, SKIN_VIOLET, SKIN_CHROME, SKIN_CLASSIC, SKIN_DARK, SKIN_CANDY, SKIN_GAMEBOY, SKIN_MINE };
+static const int k_order[SKIN_COUNT] = { SKIN_GLASS, SKIN_SCATTAH, SKIN_ICE, SKIN_TOXIC, SKIN_GOLD, SKIN_VIOLET, SKIN_CHROME, SKIN_CLASSIC, SKIN_DARK, SKIN_CANDY, SKIN_GAMEBOY, SKIN_MINE };
 
 #define TD_W 352
 #define TD_H 206
@@ -17,7 +17,7 @@ static const int k_order[SKIN_COUNT] = { SKIN_SCATTAH, SKIN_ICE, SKIN_TOXIC, SKI
 #define TL_W 118
 #define TR_X (TD_X + 134)
 #define TR_W (TD_W - 142)
-#define T_RH 15
+#define T_RH 14
 #define R_RH 16
 #define SW_W 22
 #define SW_H 12
